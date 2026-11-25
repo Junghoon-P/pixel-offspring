@@ -212,6 +212,10 @@ export const eventSchema = z
       "share_opened",
       "link_copied",
       "card_downloaded",
+      "evolution_share_opened",
+      "evolution_link_copied",
+      "office_share_opened",
+      "office_link_copied",
     ]),
   })
   .strict();

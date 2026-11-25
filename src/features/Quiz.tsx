@@ -101,7 +101,7 @@ const saveCharacter = async (
   const pending = idSchema.safeParse(
     new URLSearchParams(location.search).get("invite") ?? invite,
   );
-  navigate(pending.success ? `/i/${pending.data}` : "/me");
+  navigate(pending.success ? `/i/${pending.data}` : "/me/classic");
 };
 const validationMessage = (draft: Draft): string => {
   if (!nicknameSchema.safeParse(draft.nickname).success)
@@ -252,15 +252,15 @@ export const Quiz = ({
 }): ReactElement => {
   const state = useQuiz(navigate);
   return (
-    <>
-      <p className="eyebrow">우리 무슨 조합?</p>
+    <section className="survey-page legacy-quiz">
+      <p className="section-kicker">기존 생물 보관함 · 10문항 설문</p>
       <h1>먼저, 나는 어떤 쪽?</h1>
       <p>질문은 10개예요. 평소 내 모습에 가까운 답을 골라주세요.</p>
       <p className="muted">
         답변을 저장해 두 사람의 공통점과 차이를 알려드려요. 닉네임·캐릭터·답변과
         풀이가 초대·결과 링크를 아는 사람에게 보여요.
       </p>
-      <progress
+      <div className="survey-sheet"><progress
         value={state.draft.step + 1}
         max={QUESTIONS.length}
         aria-label="질문 진행률"
@@ -281,7 +281,7 @@ export const Quiz = ({
           {state.error}
         </p>
       )}
-      <QuizActions state={state} navigate={navigate} />
-    </>
+      <QuizActions state={state} navigate={navigate} /></div>
+    </section>
   );
 };

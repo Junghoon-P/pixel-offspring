@@ -1,6 +1,5 @@
-import { migrationStatements } from "./migration";
+import { loadMigrations } from "./migration";
 import { PGlite } from "@electric-sql/pglite";
-import { readFile } from "node:fs/promises";
 import { createDatabase, type Database } from "../worker/database";
 export interface LocalDatabase {
   db: Database;
@@ -10,9 +9,7 @@ export const openLocalDatabase = async (
   directory?: string,
 ): Promise<LocalDatabase> => {
   const pg = new PGlite(directory);
-  const statements = migrationStatements(
-    await readFile("migrations/0001_postgres.sql", "utf8"),
-  );
+  const statements = await loadMigrations();
   await pg.transaction(async (tx): Promise<void> => {
     for (const statement of statements) await tx.query(statement);
   });

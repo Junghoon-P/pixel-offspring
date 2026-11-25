@@ -8,6 +8,8 @@ import { offspring } from "../domain/engine";
 import { COMIC_NAMES } from "../domain/catalog";
 import type { Body, Child, Parent } from "../domain/model";
 import { CreatureCanvas } from "./CreatureCanvas";
+import { isFirstEvolution } from "../domain/evolution";
+import { EvolutionStartButton } from "../features/evolution/EvolutionStart";
 const demoParent = (id: string, body: Body): Parent => ({
   id,
   nickname: COMIC_NAMES[body],
@@ -81,6 +83,7 @@ export const Demo = (): ReactElement => {
         ))}
       </div>
       {child && <><DemoChild child={child} /><DemoCard child={child} parents={parents} /></>}
+      {isFirstEvolution(left,right) && <EvolutionStartButton label="이 조합을 진화 도감에 담기"/>}
     </section>
   );
 };

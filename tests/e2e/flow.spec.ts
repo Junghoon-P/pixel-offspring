@@ -2,7 +2,8 @@ import memeFusions from "../../src/domain/memeFusions.json" with { type: "json" 
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 const quiz = async (page: Page, name: string): Promise<void> => {
-  await page.getByRole("link", { name: "내 생물 만들기", exact: true }).click();
+  const entry = new URL(page.url()).pathname === "/" ? "기존 10문항 설문" : "내 생물 만들기";
+  await page.getByRole("link", { name: entry, exact: true }).click();
   await page.getByLabel("닉네임").fill(name);
   for (let i = 0; i < 10; i++) {
     await page.getByRole("radio").first().check();
@@ -54,7 +55,7 @@ test("두 브라우저에서 초대·질문·공동 결과·PNG·삭제", async 
     path: "test-results/result-mobile.png",
     fullPage: true,
   });
-  await p.getByRole("link", { name: "내 생물", exact: true }).click();
+  await p.getByRole("link", { name: "기존 생물 보관함", exact: true }).click();
   p.on("dialog", (dialog) => dialog.accept());
   await p.getByRole("button", { name: "이 생물 삭제" }).click();
   await q.reload();
@@ -63,7 +64,7 @@ test("두 브라우저에서 초대·질문·공동 결과·PNG·삭제", async 
   await b.close();
 });
 test("질문 초안 복구·이전·한글 길이 검증", async ({ page }) => {
-  await page.goto("/create");
+  await page.goto("/create/classic");
   await page.getByLabel("닉네임").fill("가".repeat(13));
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "다음", exact: true }).click();
@@ -77,7 +78,7 @@ test("질문 초안 복구·이전·한글 길이 검증", async ({ page }) => {
   await expect(page.getByRole("radio").first()).toBeChecked();
 });
 test("저장 실패 후 초안을 유지하고 재시도한다", async ({ page }) => {
-  await page.goto("/create");
+  await page.goto("/create/classic");
   await page.getByLabel("닉네임").fill("재시도");
   for (let i = 0; i < 9; i++) {
     await page.getByRole("radio").first().check();
@@ -120,6 +121,7 @@ test("20종·코스튬8쌍·구버전 파츠를 실제 렌더러로 표시하며
 });
 test("개선 그림과 구버전 비교·데모를 표시한다", async ({ page }) => {
   await page.goto("/");
+  await page.getByText("다른 생물 조합해 보기", { exact: true }).click();
   await page.waitForLoadState("networkidle");
   await expect(
     page.getByRole("img", { name: memeFusions.find((item) => item.id === "bird-mushroom")!.name, exact: true }),
@@ -179,7 +181,7 @@ test("구6문항 초안을 새10문항 답변과 섞지 않는다", async ({ pag
       }),
     ),
   );
-  await page.goto("/create");
+  await page.goto("/create/classic");
   await expect(page.getByRole("status")).toContainText("10문항");
   await expect(page.getByLabel("닉네임")).toHaveValue("이전친구");
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
@@ -226,11 +228,11 @@ test("Next 서버 렌더링·링크 이동·뒤로가기·404", async ({ page, r
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const html = await request.get("/");
-  expect(await html.text()).toContain("내 생물 만들기");
+  expect(await html.text()).toContain("내 사원증 발급받기");
   await page.goto("/");
-  await page.getByRole("link", { name: "내 생물 만들기", exact: true }).click();
+  await page.getByRole("link", { name: "내 사원증 발급받기", exact: true }).click();
   await expect(page).toHaveURL(/\/create$/);
-  await expect(page.getByLabel("닉네임")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "나의 회사 생활" })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
   const missing = await page.goto("/missing-next-page");

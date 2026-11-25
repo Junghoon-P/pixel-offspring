@@ -224,12 +224,13 @@ export const Me = (): ReactElement => {
         <p role="alert">{state.resource.error}</p>
         <button onClick={state.refresh}>다시 시도</button>
         <p>
-          <Link href="/create">새 생물 만들기</Link>
+          <Link href="/create/classic">새 생물 만들기</Link>
         </p>
       </>
     );
   return (
     <>
+      <p className="section-kicker">기존 생물 보관함</p>
       <h1>내 생물</h1>
       <p className="muted">
         이 브라우저에 연결된 생물이에요. 쿠키를 지우거나 기기를 바꾸면 관리
@@ -242,7 +243,7 @@ export const Me = (): ReactElement => {
       )}
       {state.resource.data?.characters.length === 0 && (
         <p>
-          아직 생물이 없어요. <Link href="/create">내 생물 만들기</Link>
+          아직 생물이 없어요. <Link href="/create/classic">내 생물 만들기</Link>
         </p>
       )}
       {state.resource.data?.characters.map((character) => (
@@ -252,7 +253,7 @@ export const Me = (): ReactElement => {
       <LegendCodex results={state.results?.items ?? []} hasMore={Boolean(state.results?.nextCursor)} />
       <ResultList state={state} />
       <p>
-        <Link href="/create">새 생물 만들기</Link>
+        <Link href="/create/classic">새 생물 만들기</Link>
       </p>
     </>
   );

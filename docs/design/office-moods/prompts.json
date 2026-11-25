@@ -1,0 +1,65 @@
+{
+  "common": "Make a brand-new ORIGINAL single square reaction meme art, one finished standalone image for a Korean office meme game art direction test. Same moment in every variant: at 17:59 an unnamed rank-and-file worker with short black fringe, pale blue shirt and yellow employee pass is stepping out when a phone asks for a quick call. The joke must read from image alone, by gesture and timing; the Korean caption will be typeset separately, so no captions, text, title, numbers, graphic borders or signatures in the image. No parrots, paper-fold characters, RPG costumes or previously existing IP. IMPORTANT: the specific art direction below overrides any default cartoon style. Commit completely to this one medium and its characteristic imperfections. ",
+  "variants": [
+    {
+      "id": "01",
+      "name": "마우스 발그림",
+      "mood": "멋쩍음",
+      "direction": "The WORST little mouse doodle your coworker could have drawn in 8 seconds in MS Paint. Aggressively amateur and wonderfully stupid. Huge all-white void, one thin 1-pixel uneven pure black mouse line making an open lopsided potato outline head, ONE black comma fringe, uneven tiny dot eyes, tiny flat mouth, stick limbs, a body just two wiggly lines and absurdly long arm across the canvas still clenching a door handle. Second hand holds a buzzing rectangle phone. The employee badge is a clumsily bucket-filled tiny mustard rectangle with paint spilling outside the outline. Only roughly 25 unplanned mark strokes total. The torso is halfway through invisible exit but one pupil looks back. Empty white lower half. Asymmetrical off-center composition. Do not clean up, curve-fit or use smooth marker outlines. No texture, no shading, no proper anatomy, no emoji decoration, no professional cartoon rendering, no sticker border, no room. Charming exactly because it looks drawn by someone who absolutely cannot draw."
+    },
+    {
+      "id": "02",
+      "name": "회의수첩 볼펜 낙서",
+      "mood": "초조함",
+      "direction": "Macro scan of the corner of a pale blue horizontally RULED OFFICE NOTEPAD, warm paper, cheap ballpoint biro in blue ink. A bored stressed office worker in a meeting doodled a comically skinny little employee fleeing the page whilst a comically dense scribble-tornado anxiety cloud drags at the dark fringe like static when they glance back at a buzzing phone. Needle-line shaky biro, retraced anxious marks, cross-outs and compulsive scratchy hair. Off-centre figure low in frame, note margin visible, giant chaotic scribble over one side of head. A tiny square of yellow highlighter on the ID card is the only second colour. The worker's knuckles still on the door handle. An unplanned drawing, photographed flat, playful and easily readable, never a polished illustration or neat journaling template."
+    },
+    {
+      "id": "03",
+      "name": "단톡방 화질구지",
+      "mood": "어이없음",
+      "direction": "A hilariously second-hand Korean group chat JPEG reaction meme, authentic 2005 cheap-camera direct FLASH PHOTO. A staged homemade practical puppet with a wonky black felt bowl-cut, blue fabric shirt, yellow employee badge, absurd handmade googly eyes; halfway backwards through an office door gripping a glowing flip phone, eyes popping. Severe obvious low-res block compression, oversharpened halos, badly cut-and-pasted disproportionately HUGE zoom of the same puppet's one shocked eye in the upper corner as a meme inset, bad color casts, abruptly cropped frame and an awkward blown-out date-stamp shape with no legible characters. The thumbnail looks like it has been resent 30 times. Not a drawing, not pixel art, not beautiful cinematography. Make the emotion read immediately."
+    },
+    {
+      "id": "04",
+      "name": "비상구 표지판",
+      "mood": "통쾌함",
+      "direction": "Iconic flat public wayfinding signage, deep emergency-exit GREEN background, one WHITE pictogram running almost horizontally through a doorway on the right. The same little figure's neck and head are stretched comically backwards toward their phone while the rest is running outside. A TINY fluorescent amber square employee badge. A tilted small black fringe as a graphic cutout. Two clean vibration marks on the phone. Extremely minimal geometric cut vinyl shapes with strong negative space, absolutely flat, just green white and amber, no gradients, no text, no illustration outline, bold like a subway emergency sign reinterpreted as a deadpan office meme."
+    },
+    {
+      "id": "05",
+      "name": "책상 위 찰흙극",
+      "mood": "짠함",
+      "direction": "Beautiful tactile handcrafted funny stop-motion clay miniature filmed at close range. Little lumpy worker with a black plasticine uneven fringe, sleepy bead eyes, dusty blue shirt, mustard square employee pass. Stopped on the threshold, one clay leg still lifted in the air, thumb gripped round a handmade buzzing smartphone. Face has softly SLUMPED down one side with disappointment, like warm dough. Thumbprints, crumbs and squashed edges, handmade small cardboard office door, soft tungsten desk-lamp pool, lovely shallow depth of field. Empathy with one tiny exhausted clay person. Distinct from a glossy toy render and from emoji."
+    },
+    {
+      "id": "06",
+      "name": "CCTV 퇴근 미수",
+      "mood": "들킨 기분",
+      "direction": "One genuinely uncanny, dryly funny grainy monochrome security-camera still from the high rear corner of a banal empty office lobby after sunset. High tilted fisheye angle, vast empty diagonally tiled floor, fluorescent lights, the small full-bodied worker almost out the glass door but freezing mid-stride, head turned back toward a bright glowing buzzing phone. Their black fringe, shirt, ID lanyard silhouette visible. White tracker rectangle inexplicably detects only the one finger still holding the door handle. Slight interlacing and a small record dot. No graphic novel, no inset closeup, no figures besides the employee. Humour of a perfectly ordinary thing filmed like a notorious heist."
+    },
+    {
+      "id": "07",
+      "name": "구형 메신저 팝업",
+      "mood": "압박감",
+      "direction": "A 2000s desktop skeuomorphic Korean office messenger error-window still life in azure, pearl gray and buttery yellow, with overlapping beveled message windows and a giant sand-timer cursor. Inside a small glassy avatar status tile a rubbery 3D worker with black fringe, blue shirt, yellow pass reaches desperately through a dummy logout-door icon. A new ringing telephone dialog physically traps their blue sleeve between two overlapping window edges like a sandwich. Big playful graphical shapes. No modern smartphone dashboard, no isometric fantasy game, no continuous background, no readable UI text, only little telephone, door, hourglass, and close-X glyphs."
+    },
+    {
+      "id": "08",
+      "name": "퇴근 스포츠 중계",
+      "mood": "아슬아슬함",
+      "direction": "Sincere late-1990s sports newspaper ACTION PHOTOGRAPH of a spectacular slide into home base, but the athlete is the same ordinary office worker in rumpled pale blue shirt, rolled sleeves, black short fringe and a flapping yellow employee badge, sliding with one loafer toward the office EXIT DOOR, clutching bright ringing smartphone. Low-angle stadium-lens freeze-frame of safe-or-out moment, trails of office-carpet fuzz instead of dirt, dramatic arena backlight inside a very recognizable office corridor. Authentic sports broadcast freeze-frame, compact scorebug with 2 amber lights at top, no written names, no illustration. Goofy situation photographed dead seriously."
+    },
+    {
+      "id": "09",
+      "name": "퇴근 비극 유화",
+      "mood": "과몰입",
+      "direction": "An utterly serious BAROQUE OIL PAINTING on dark canvas, warm honey chiaroscuro, deep blacks and brushy light. A single ordinary office worker with short dark fringe, blue rolled sleeves and mustard pass holds their tiny glowing phone as though receiving an unbearable prophecy; one hand still on the open office door into heavenly golden evening light. Drapery-like folds of cheap rayon shirt, dramatic classical triangular composition, one deeply dignified tear of melodrama. Original invented painting, no specific historic painting recreated, no angel or other people, no decorative frame. Comically grand emotion for a trivial office notification."
+    },
+    {
+      "id": "10",
+      "name": "복사기 펑크 진",
+      "mood": "억울함",
+      "direction": "A two-colour irreverent punk gig zine cover assembled with a REAL office photocopier, scissors and glue, violent hot-magenta plus toner-black on off-white. One huge cut-out realistic halftone eye and chopped black fringe on the worker's mismatched stock-photo head pasted onto a badly aligned running blue-shirt silhouette reduced to coarse ink, two oversized photocopied hands tearing away in opposite directions (office exit door handle and ringing handset). A tiny yellow hand-cut ID badge for visual anchor. Huge uneven torn-paper diagonals, Xerox toner speckles, deliberate overprint failures, safety pins and one piece of real tape. Brash anti-corporate humour. Clear single protagonist, no other subjects, no typography or words."
+    }
+  ]
+}

@@ -130,7 +130,7 @@ const JoinInvite = ({
 };
 const InviteHeader = ({ invite }: { invite: InvitePreview }): ReactElement => (
   <>
-    <p className="eyebrow">너와 나, 무슨 조합일까?</p>
+    <p className="section-kicker">기존 생물 보관함 · 조합 초대</p>
     <h1>
       우리 무슨 조합?
     </h1>

@@ -15,6 +15,8 @@ import { createCharacter, deleteCharacter, listCharacters } from "./characters";
 import { createInvite, previewInvite } from "./invites";
 import { listResults, pairCharacters, readResult } from "./results";
 import { runCleanup } from "./cron";
+import { officeProfileRoute } from "./officeProfile";
+import { evolutionRoute } from "./evolutionRoutes";
 import type { Env } from "./types";
 const publicRoute = async (
   request: Request,
@@ -29,11 +31,7 @@ const publicRoute = async (
     return previewInvite(env, idSchema.parse(invite[1]));
   return null;
 };
-const api = async (
-  request: Request,
-  env: Env,
-  path: string,
-): Promise<Response> => {
+const api = async (request: Request, env: Env, path: string): Promise<Response> => {
   if (request.method !== "GET") ensureOrigin(request, env);
   const session = await getSession(request, env, false);
   await limit(
@@ -43,8 +41,10 @@ const api = async (
         `read:${request.headers.get("x-vercel-forwarded-for") ?? "local"}`,
       )),
   );
-  if (path === "/api/session" && request.method === "POST")
-    return createSession(request, env);
+  if (path === "/api/session" && request.method === "POST") return createSession(request, env);
+  if (path.startsWith("/api/evolution/")) return evolutionRoute(request, env, path, session, "evolution");
+  if (path === "/api/office/profile") return officeProfileRoute(request, env, session);
+  if (path.startsWith("/api/office/")) return evolutionRoute(request, env, path, session, "office");
   const publicResponse = await publicRoute(request, env, path);
   if (publicResponse) return publicResponse;
   if (!session)

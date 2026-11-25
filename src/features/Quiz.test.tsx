@@ -74,7 +74,7 @@ it("저장 오류는 마지막 답변과 요청 키를 유지하고 재시도한
   failed = false;
   await click(button("내 캐릭터 확인하기"));
   expect(keys).toEqual([key, key]);
-  expect(navigate).toHaveBeenCalledWith("/me");
+  expect(navigate).toHaveBeenCalledWith("/me/classic");
 });
 it("구버전 초안은 닉네임만 유지하고 이전·초기화가 동작한다", async () => {
   sessionStorage.setItem(

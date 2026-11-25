@@ -1,0 +1,66 @@
+{
+  "medium": "ImageGen",
+  "style": "01 마우스 발그림",
+  "commonPrompt": "Use case: stylized-concept. Single production character illustration for a Korean office-meme fusion game. Refer to image 1 for style: the approved deliberately BAD freehand computer-mouse doodle. Plain white canvas, uneven wiggly unconfident black hard pen contour, abrupt wrong angles, wonky proportions, lots of empty white fill, pinpoint eyes and emotionless mouth, occasional short patch of scribbled fringe. Single small buttercup yellow rectangular employee ID dangling at a silly angle on a black cord, the only spot of color. As if a coworker drew it in Paint in 25 seconds; recognizable in a 52px chat icon. Comically economical lines and large graphic forms. No texture, shading, lettering, borders, gradients, extra humans or additional characters, no cute polished mascot treatment. Full body entirely visible, tightly occupy 78% of a SQUARE canvas with padding. Reference art's COLOR and pixelation are to be abandoned. ",
+  "assets": [
+    {
+      "asset": "cat",
+      "refs": [
+        "docs/design/office-moods/01-mouse.png",
+        "public/creatures/v4/personality/cat.png"
+      ],
+      "prompt": "Image 2 is subject identity only. A grumpy office cat rides inside a crooked open cardboard box like a sled, one paw dangling out, unreasonably long striped tail raised behind. Triangular ears, lazy face, 2 or 3 actual wonky scribbles for whiskers. Cat and box must read instantly."
+    },
+    {
+      "asset": "potato",
+      "refs": [
+        "docs/design/office-moods/01-mouse.png",
+        "public/creatures/v4/personality/potato.png"
+      ],
+      "prompt": "Image 2 is subject identity only. A lumpy upright office potato with three potato eyes on its skin, ludicrously tiny legs, holding up a large crooked checklist with two hand-drawn square checkboxes and ticking one with a stubby pencil. No writing. It is marching with absurd self-importance."
+    },
+    {
+      "asset": "frog",
+      "refs": [
+        "docs/design/office-moods/01-mouse.png",
+        "public/creatures/v4/personality/frog.png"
+      ],
+      "prompt": "Image 2 is subject identity only. Sleep-deprived commuting office frog with two big bulging eyes, one arm hanging like a noodle, the other gripping an absurdly big takeaway coffee with a lid. Webbed feet, deadpan face, funny uneven squat and slightly off-centre gaze."
+    },
+    {
+      "asset": "ghost",
+      "refs": [
+        "docs/design/office-moods/01-mouse.png",
+        "public/creatures/v4/personality/ghost.png"
+      ],
+      "prompt": "Image 2 is subject identity only. A bored office ghost floating away mid-shift. One white droopy bedsheet with a scalloped tail, one finger pointing aside to provide an alibi, other hand holding a very simple little old-fashioned lantern. Two asymmetrical black dot eyes and flat mouth. Yellow pass hangs on sheet."
+    },
+    {
+      "asset": "escape",
+      "refs": [
+        "docs/design/office-moods/01-mouse.png",
+        "cat",
+        "potato"
+      ],
+      "prompt": "Image 2 (box cat) and image 3 (checklist potato) are the two actual parents. Draw their office-worker fusion caught sneaking out at exactly quitting time: a bored lumpy cat-potato SPEEDS quietly to the right on a totally normal, rickety wheeled office swivel chair, like a kid rolling around at work. SIDE VIEW clearly showing crooked seat, simple backrest, base and tiny caster wheels. One noodly rear leg pushes off the ground, one paw grips the chair, long ringed feline tail trails backward. Receives dot eyes, pointy triangular ears and three whiskers from the cat, lumpy bald body with three dimples from the potato. One yellow badge. A hilariously severe, expressionless stare while the silly chair draws speed lines. A single checklist with just one huge tick, hanging off the backrest. Highly simplified on plain white; all elements on canvas. Focus on sagging posture contrasted with swift wheels. Nothing folded, no planes, no packages, no paper vehicles, no desk, no extra people, no props beyond the one office chair and checklist. Use a square image, large bold iconic silhouette, as hand-wobbled and improvised as the mouse drawn employee."
+    },
+    {
+      "asset": "cafe",
+      "refs": [
+        "docs/design/office-moods/01-mouse.png",
+        "escape (탈것 수정 전 초기 스케치)",
+        "frog"
+      ],
+      "prompt": "Image 2 is the established cat-potato office fugitive, image 3 is its new evolutionary partner, both as actually appear in game. Draw their evolved form in an original pose, preserving the key ancestral signals in ONE funny character. One squat hybrid hiding behind the lid of a grossly oversized takeaway coffee cup, as an office escape disguise. Almost all of the creature is hidden: two low froggy eye bumps with unimpressed pupils peek over the lid between little triangular cat ears, frog webbed fingers grasp the sides, a ridiculous LONG black-and-white-striped cat tail sticks out of this futile disguise. A potato dimple on one cheek. A crooked yellow employee badge hangs on the front of the cup. Bold cup silhouette and unmistakable protruding tail are the punchline. One face only."
+    },
+    {
+      "asset": "alibi",
+      "refs": [
+        "docs/design/office-moods/01-mouse.png",
+        "escape (탈것 수정 전 초기 스케치)",
+        "ghost"
+      ],
+      "prompt": "Image 2 is the established cat-potato office fugitive, image 3 is its new evolutionary partner, both as actually appear in game. Draw their evolved form in an original pose, preserving the key ancestral signals in ONE funny character. One potato-cat wearing its OWN wispy ghost body, slinking sideways OUT of its own seat. Unified continuous wavy bottom like the ghost, slight potato pimples, two little cat ears, whiskers on a totally blank poker face, one long striped tail sticking out the back of the sheet. With its one comically long floppy arm it is discreetly putting a square check-marked meeting agenda on the empty, very simple office swivel chair left behind. A yellow employee badge is dangling off the chair as 'proof' it is still at work. Office meme punchline: only the schedule is still at the desk. One character, one empty chair, no separate people, no lettering. Do not add a second badge, lamp, table, coffee cup, laptop, paper airplane or scene scenery."
+    }
+  ]
+}

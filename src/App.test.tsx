@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from "vitest";
+import { act } from "react";
 const navigation = vi.hoisted(() => ({ push: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => navigation }));
 import { Home } from "./components/Home";
@@ -19,6 +20,13 @@ import { failure } from "../tests/unit/fixtures";
 setupDom();
 it("홈 데모와 검수 페이지의 기존 캐릭터 동작을 유지한다", async () => {
   await render(<Home />);
+  await flush();
+  expect(document.querySelector('select[aria-label="1번 캐릭터"]')).toBeNull();
+  await act(async () => {
+    document.querySelector("summary")!.click();
+    await import("./components/Demo");
+    await new Promise(resolve => setTimeout(resolve, 0));
+  });
   await flush();
   expect(text()).toContain("우리가 캐릭터라면?");
   await select('select[aria-label="1번 캐릭터"]', "ghost");

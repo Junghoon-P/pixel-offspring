@@ -12,6 +12,8 @@ import { useResource } from "../shared/useResource";
 import { CreatureCanvas } from "../components/CreatureCanvas";
 import { useResultCard } from "./useResultCard";
 import { ResultShare } from "./ResultShare";
+import { isFirstEvolution } from "../domain/evolution";
+import { EvolutionStartButton } from "./evolution/EvolutionStart";
 const useBirth = (id: string): { birth: boolean; skip: () => void } => {
   const [birth, setBirth] = useState(false);
   useEffect(() => {
@@ -79,7 +81,7 @@ export const Result = ({ id }: { id: string }): ReactElement => {
   const result = resource.data!;
   return (
     <>
-      <p className="eyebrow">너랑 나, 같이 있으면</p>
+      <p className="section-kicker">기존 생물 보관함 · 두 사람의 조합</p>
       <h1>우리 무슨 조합?</h1>
       {birth && (
         <section className="panel birth" role="status">
@@ -88,18 +90,19 @@ export const Result = ({ id }: { id: string }): ReactElement => {
         </section>
       )}
       <ResultDetails result={result} />
+      {isFirstEvolution(result.child.recipe.body,result.child.recipe.fusionBody) && <EvolutionStartButton label="이 조합을 진화 도감에 담기"/>}
       <AnswerEvidenceDetails result={result} />
       {result.child.compatibility && <CompatibilityDetails compatibility={result.child.compatibility} />}
       {result.child.legend && <section className="panel"><h2>레전드 발견 기록</h2>
         <p>{result.child.legend.reason}</p>
         <p>발견한 레전드: {result.child.legend.matched.map((id) => LEGENDS.find((design) => design.id === id)?.name).join(" · ")}</p>
-        <Link href="/me">레전드 도감 보기</Link></section>}
+        <Link href="/me/classic">레전드 도감 보기</Link></section>}
       <ResultShare card={card} />
       <p className="muted">
         {new Date(result.expiresAt).toLocaleDateString("ko-KR")}까지 보관돼요.
         참여한 캐릭터 중 하나가 삭제되면 이 공동 결과도 볼 수 없어요.
       </p>
-      <Link className="button" href="/create">
+      <Link className="button" href="/create/classic">
         나도 해보기
       </Link>
     </>

@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   devIndicators: false,
+  redirects: async () => [{
+    source: "/",
+    has: [{ type: "query", key: "from", value: "(?:kakao|instagram)" }],
+    missing: [{ type: "query", key: "series", value: "office" }],
+    destination: "/e/start",
+    permanent: false,
+  }],
   headers: async (): Promise<
     { source: string; headers: { key: string; value: string }[] }[]
   > => {

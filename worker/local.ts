@@ -1,5 +1,6 @@
 import type { LocalDatabase } from "../scripts/localDatabase";
 import type { Env } from "./types";
+import { LOCAL_APP_ORIGIN } from "./config";
 import { createRateLimit } from "./rateLimit";
 export const usesLocalDatabase = (): boolean =>
   process.env.VERCEL !== "1" &&
@@ -20,7 +21,7 @@ export const localEnvironment = async (): Promise<Env> => {
   const { db: DB } = await localDatabase();
   return {
     DB,
-    APP_ORIGIN: process.env.APP_ORIGIN ?? "http://127.0.0.1:5173",
+    APP_ORIGIN: process.env.APP_ORIGIN ?? LOCAL_APP_ORIGIN,
     LOCAL_DEV: "true",
     CREATION_ENABLED: "true",
     CRON_SECRET: process.env.E2E_DB_TOKEN,

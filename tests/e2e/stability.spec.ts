@@ -14,7 +14,7 @@ test("불완전 초안은 처음 빠진 질문으로 복구한다", async ({ pag
       }),
     ),
   );
-  await page.goto("/create");
+  await page.goto("/create/classic");
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "2");
   await expect(page.getByRole("group")).toBeVisible();
 });
@@ -22,7 +22,7 @@ test("불완전 초안은 처음 빠진 질문으로 복구한다", async ({ pag
 test("손상 JSON과 저장소 차단에서도 설문을 진행한다", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => sessionStorage.setItem("quiz-draft", "{broken"));
-  await page.goto("/create");
+  await page.goto("/create/classic");
   await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
   await page.addInitScript(() => {
     Object.defineProperty(window, "sessionStorage", {
@@ -64,7 +64,7 @@ test("저장소 차단에서도 초대와 결과 오류 화면이 중단되지 �
 test("키보드로 다음 질문에 도달하고 포커스가 질문에 이동한다", async ({
   page,
 }) => {
-  await page.goto("/create");
+  await page.goto("/create/classic");
   await page.getByLabel("닉네임").fill("키보드");
   await page.getByRole("radio").first().focus();
   await page.keyboard.press("Space");
@@ -172,6 +172,6 @@ test("닉네임이 손상된 초안은 닉네임 입력부터 복구한다", asy
       }),
     ),
   );
-  await page.goto("/create");
+  await page.goto("/create/classic");
   await expect(page.getByLabel("닉네임")).toBeVisible();
 });

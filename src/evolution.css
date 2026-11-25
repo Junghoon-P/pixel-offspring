@@ -1,0 +1,185 @@
+.evolution-start,
+.evolution-page {
+  margin: 28px 0 38px;
+}
+.evolution-start > h1,
+.evolution-page > h1 {
+  margin: 8px 0 14px;
+}
+.evolution-caption {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 750;
+  color: #505d44;
+}
+.evolution-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 192px;
+  margin: 22px 0;
+  padding: 18px;
+  background: white;
+  border: 2px solid #222921;
+  border-radius: 18px;
+}
+.evolution-picture {
+  display: inline-block;
+  object-fit: contain;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.evolution-pair {
+  gap: clamp(6px, 3vw, 28px);
+}
+.evolution-pair figure {
+  min-width: 0;
+  margin: 0;
+  text-align: center;
+  flex: 0 1 160px;
+}
+.evolution-pair figcaption {
+  font-size: 14px;
+  font-weight: 700;
+}
+.evolution-pair > span {
+  font: bold 26px/1 monospace;
+}
+.evolution-main {
+  display: block;
+  width: 100%;
+  background: #222921;
+  color: #fffefa;
+  text-align: center;
+  font-weight: 750;
+}
+.evolution-text-link {
+  display: block;
+  width: fit-content;
+  margin: 10px auto;
+  padding: 8px;
+  text-underline-offset: 4px;
+}
+.evolution-legacy,
+.evolution-shelf {
+  border-top: 1px solid #b8bcac;
+  padding-top: 13px;
+  margin-top: 30px;
+}
+.evolution-legacy h2,
+.evolution-share h2 {
+  font-size: 21px;
+  margin: 10px 0;
+}
+.evolution-portrait {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.evolution-portrait h2 {
+  font-size: 30px;
+  margin: 6px 0;
+}
+.evolution-share {
+  background: #eff1e5;
+  padding: 20px;
+  border-radius: 15px;
+  scroll-margin-top: 20px;
+}
+.evolution-share .actions {
+  margin: 12px 0;
+}
+.evolution-share .actions > * {
+  flex: 1 1 150px;
+}
+.evolution-share input {
+  font-size: 14px;
+}
+.evolution-share summary {
+  font-size: 14px;
+}
+.evolution-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  text-underline-offset: 3px;
+}
+.evolution-options {
+  display: grid;
+  gap: 10px;
+}
+.evolution-options button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  background: white;
+}
+.evolution-options button:hover:not(:disabled) {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.evolution-shelf small {
+  font-size: 16px;
+  margin-left: 5px;
+}
+.evolution-shelf ul {
+  list-style: none;
+  padding: 0;
+}
+.evolution-shelf li {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 13px 0;
+  border-top: 1px solid #d5d7c8;
+}
+.evolution-shelf h3,
+.evolution-shelf p {
+  margin: 0;
+}
+.evolution-shelf p {
+  font-size: 14px;
+}
+.evolution-original {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.evolution-small {
+  margin-top: 5px;
+  min-height: 44px;
+  padding: 5px 13px;
+}
+.evolution-unknown {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 72px;
+  border-radius: 12px;
+  background: #e7eadc;
+  font-size: 30px;
+}
+
+.office-picker { min-width: 0; }
+.office-picker legend { font-size: clamp(17px, 4.3vw, 22px); margin-bottom: 10px; }
+.office-lineup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 14px; }
+.office-lineup label {
+  display: flex; align-items: center; flex-direction: column; position: relative;
+  margin: 0; padding: 8px 6px 12px; cursor: pointer; text-align: center;
+  background: white; border: 2px solid #b8bcac; border-radius: 10px;
+}
+.office-lineup label:has(:checked) { border-color: #222921; background: #fff2a9; }
+.office-lineup label:has(:focus-visible) { outline: 3px solid #52623b; outline-offset: 2px; }
+.office-lineup input { align-self: flex-start; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: #222921; }
+.office-lineup strong { font-size: 14px; }
+.office-lineup span { font-size: 12px; line-height: 1.4; }
+.office-picker button:disabled { cursor: default; }
+.office-again { display: block; margin: 12px auto 0; background: #fffefa; }
+.evolution-portrait img[src$="/lookout.webp"] { width: min(100%, 470px); }
+.office-sent-card { display: flex; align-items: center; gap: 14px; margin: 14px 0; padding: 12px; border: 1px solid #b8bcac; border-radius: 12px; }
+.office-sent-card img { width: min(32%, 110px); }
+.office-sent-card strong, .office-sent-card small { display: block; }
+.office-sent-card p { margin: 2px 0; font-size: 14px; }
+@media (min-width: 560px) {
+  .office-lineup { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}

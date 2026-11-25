@@ -28,11 +28,13 @@ describe("검증과 유전 엔진", () => {
       ]).toContain(value.body);
     }
   });
+  // 병렬 커버리지 실행 중에도 양방향 8,192건을 전부 비교할 수 있게 한다.
   it("전체 4096쌍은 반전해도 같고 실제 파츠 출처가 맞다", async () => {
+    const firstParents = Array.from({ length: 64 }, (_, mask) => parent(`a${mask}`, mask));
+    const secondParents = Array.from({ length: 64 }, (_, mask) => parent(`b${mask}`, mask));
     for (let a = 0; a < 64; a++)
       for (let b = 0; b < 64; b++) {
-        const first = parent(`a${a}`, a),
-          second = parent(`b${b}`, b);
+        const first = firstParents[a], second = secondParents[b];
         const child = await offspring(first, second);
         expect(child).toEqual(await offspring(second, first));
         const bodySource = child.inheritance.find((x) => x.slot === "body" && x.partId === child.recipe.body)!;
@@ -56,7 +58,7 @@ describe("검증과 유전 엔진", () => {
     expect(
       (await offspring(parent("a", 0), parent("b", 63))).engineVersion,
     ).toBe(2);
-  });
+  }, 15_000);
   it("누락, 중복, 알 수 없는 선택지/버전과 제어문자를 거부한다", () => {
     const base = {
       quizVersion: 1,

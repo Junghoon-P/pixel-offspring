@@ -115,7 +115,7 @@ test("v3는 개인 풀이·레전드 궁합을 저장하고 도감·공유·삭�
     const page = await contexts[0].newPage();
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto("/me");
+    await page.goto("/me/classic");
     await page.getByText("나라는 생물의 사용 설명서", { exact: true }).click();
     await expect(page.getByText("나와 친해지는 방법", { exact: true })).toBeVisible();
     await page.getByText(/레전드 도감 ·/).click();
@@ -133,7 +133,7 @@ test("v3는 개인 풀이·레전드 궁합을 저장하고 도감·공유·삭�
     await page.screenshot({ path: "test-results/legend-result.png", fullPage: true });
     expect(errors).toEqual([]);
     await contexts[1].request.delete(`/api/me/characters/${characters[1].id}`);
-    await page.goto("/me");
+    await page.goto("/me/classic");
     await page.getByText(/레전드 도감 ·/).click();
     await expect(page.getByText("레전드 도감 · 0 / 4", { exact: true })).toBeVisible();
     expect((await contexts[0].request.get(`/api/results/${pair.resultId}`)).status()).toBe(410);
@@ -153,7 +153,7 @@ test("중립 검사는 균형형과 외형 선택 이유를 저장하고 재조�
   const retry = await page.request.post("/api/characters", { data: payload, headers: { Origin: origin } });
   expect(characterSchema.parse((await retry.json()).data)).toEqual(character);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/me");
+  await page.goto("/me/classic");
   await page.getByText("왜 이 생물인가요?", { exact: true }).click();
   await expect(page.getByText(/특정 유형으로 단정하지 않고/)).toBeVisible();
   await expect(page.getByRole("heading", { name: /경계 없는 균형가/ })).toBeVisible();

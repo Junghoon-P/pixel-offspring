@@ -25,12 +25,14 @@ export const api = async <T>(
   schema: z.ZodType<T>,
   method = "GET",
   body?: unknown,
+  keepalive = false,
 ): Promise<T> => {
   let response: Response;
   try {
     response = await fetch(path, {
       method,
       credentials: "same-origin",
+      keepalive,
       headers: body ? { "Content-Type": "application/json" } : undefined,
       body: body ? JSON.stringify(body) : undefined,
     });
@@ -62,8 +64,16 @@ export const api = async <T>(
     );
   return parsed.data.data;
 };
-export const ensureSession = (): Promise<{ active: boolean }> =>
-  api("/api/session", z.object({ active: z.boolean() }), "POST");
+let pendingSession: Promise<{ active: boolean }> | undefined;
+const requestBrowserSession = async (): Promise<{ active: boolean }> => {
+  const locks = typeof navigator !== "undefined" && navigator.locks;
+  const issue = (): Promise<{ active: boolean }> => api("/api/session", z.object({ active: z.boolean() }), "POST");
+  return locks ? await locks.request("pixel-offspring-session", issue) : issue();
+};
+export const ensureSession = (): Promise<{ active: boolean }> => {
+  pendingSession ??= requestBrowserSession().finally(() => { pendingSession = undefined; });
+  return pendingSession;
+};
 export const getCharacters = (): Promise<Character[]> =>
   api("/api/me/characters", z.array(characterSchema));
 export const getResults = (cursor?: string): Promise<ResultPage> =>

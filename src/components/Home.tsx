@@ -1,26 +1,27 @@
 import type { ReactElement } from "react";
 import Link from "next/link";
-import { Demo } from "./Demo";
-export const Home = (): ReactElement => (
-  <>
-    <p className="eyebrow">친구도, 썸도, 연인도</p>
-    <h1>우리 무슨 조합?</h1>
-    <p>
-      우리 사이를 캐릭터로 그려보면?
-      <br />
-      각자 열 가지 질문에 답하면 둘만의 조합이 나와요.
-    </p>
-    <div className="actions">
-      <Link className="button" href="/create">
-        내 생물 만들기
-      </Link>
-      <Link className="button secondary" href="/me">
-        내 생물 보기
-      </Link>
-    </div>
-    <p className="muted">
-      각자 10문항 · 회원가입 없이 바로 시작
-    </p>
-    <Demo />
-  </>
+import { DemoDisclosure } from "./DemoDisclosure";
+import { OfficeRoster } from "./OfficeRoster";
+import { journeyPath, type Journey } from "../shared/officeJourney";
+import { OfficeHomeVisit } from "../features/evolution/useEvolutionVisibility";
+
+export const Home = ({ journey = {} }: { journey?: Journey }): ReactElement => (
+  <div className="home-page">
+    <OfficeHomeVisit />
+    <section className="home-hero">
+      <div className="hero-copy">
+        <p className="section-kicker">동물회사 사원증 발급실</p>
+        <h1>회사에서 나는<br />어떤 동물일까?</h1>
+        <p>퇴근 1분 전, 팀 채팅방에 메시지가 떴다.<br />내가 고른 행동 다섯 개가 사원증이 돼요.</p>
+        <Link className="button primary-cta" href={journeyPath("/create", journey)}>내 사원증 발급받기 <span aria-hidden="true">↗</span></Link>
+        <Link className="hero-shortcut" href={journeyPath("/office/mix", journey)}>설문 없이 바로 조합하기</Link>
+      </div>
+      <OfficeRoster />
+    </section>
+    <section className="home-routes">
+      <Link href="/me"><strong>내 사원증</strong><span>내 동물과 내가 고른 답 보기</span></Link>
+      <Link href="/office"><strong>회사원 도감</strong><span>동료와 발견한 조합 다시 보기</span></Link>
+    </section>
+    <DemoDisclosure />
+  </div>
 );

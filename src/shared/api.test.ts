@@ -1,7 +1,16 @@
 import { it, expect, vi, afterEach } from "vitest";
 import { z } from "zod";
-import { api } from "./api";
+import { api, ensureSession } from "./api";
 afterEach(() => vi.unstubAllGlobals());
+it("같은 브라우저 탭들은 세션 발급 잠금을 공유하고 탭 안의 중복 호출도 한 번만 전송한다", async () => {
+  const lock = vi.fn(async (_key:string, task:()=>Promise<unknown>) => task());
+  vi.stubGlobal("navigator",{locks:{request:lock}});
+  const network = vi.fn(async () => Response.json({data:{active:true}}));
+  vi.stubGlobal("fetch",network);
+  await Promise.all([ensureSession(),ensureSession()]);
+  expect(lock).toHaveBeenCalledTimes(1);
+  expect(network).toHaveBeenCalledTimes(1);
+});
 it("네트워크·HTML 오류·손상된 성공 응답을 사용자 안내로 변환한다", async () => {
   vi.stubGlobal("fetch", async () => {
     throw new TypeError("offline");
