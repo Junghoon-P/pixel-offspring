@@ -34,9 +34,16 @@ const SIZES: Record<string, [number, number]> = {
   "snail-dragon": [1254, 1254],
   "snail": [1254, 1254],
 };
-const portraitLayers = (recipe: Recipe): CreatureLayer[] => {
-  if (recipe.portraitStyle) return [{ id: recipe.body, path: `/creatures/v4/personality/${recipe.body}.png`,
-    source: [0, 0, 1254, 1254], target: [2, 2, 60, 60] }];
+const fitPortrait = (id: string, path: string, size: readonly number[]): CreatureLayer => {
+  const [sourceWidth, sourceHeight] = size;
+  const ratio = 60 / Math.max(sourceWidth, sourceHeight);
+  const width = Math.round(sourceWidth * ratio);
+  const height = Math.round(sourceHeight * ratio);
+  return { id, path, source: [0, 0, sourceWidth, sourceHeight],
+    target: [Math.floor((64 - width) / 2), 62 - height, width, height] };
+};
+const portraitLayer = (recipe: Recipe): CreatureLayer => {
+  if (recipe.portraitStyle) return fitPortrait(recipe.body, `/creatures/v4/personality/${recipe.body}.png`, [1254, 1254]);
   if (recipe.fusionBody) {
     const pair = [recipe.body, recipe.fusionBody].sort().join("-");
     const sizes: Record<string, number[]> = fusionSizes;
@@ -45,27 +52,21 @@ const portraitLayers = (recipe: Recipe): CreatureLayer[] => {
     const useMeme = recipe.fusionStyle === "meme" || (!costume && !sizes[pair]);
     const size = costume ? [1254, 1254] : (useMeme ? memeSizes : sizes)[pair];
     if (!size) throw new Error("준비되지 않은 조합 외형입니다.");
-    const ratio = 60 / Math.max(...size);
-    const width = Math.round(size[0] * ratio), height = Math.round(size[1] * ratio);
-    return [{ id: pair, path: costume ? `/creatures/v4/costumes/${costume.id}.png` : `/creatures/${useMeme ? "v5" : "v4"}/fusions/${pair}.png`,
-      source: [0, 0, size[0], size[1]],
-      target: [Math.floor((64 - width) / 2), 62 - height, width, height] }];
+    const path = costume ? `/creatures/v4/costumes/${costume.id}.png` : `/creatures/${useMeme ? "v5" : "v4"}/fusions/${pair}.png`;
+    return fitPortrait(pair, path, size);
   }
   const id = recipe.hybrid ?? recipe.body;
   const isCostume = recipe.hybridStyle === "costume" && Boolean(recipe.hybrid);
   const size: [number, number] | undefined = isCostume ? [1254, 1254] : SIZES[id];
   if (!size) throw new Error("준비되지 않은 캐릭터 외형입니다.");
-  const ratio = 60 / Math.max(...size);
-  const width = Math.round(size[0] * ratio), height = Math.round(size[1] * ratio);
-  return [{ id, path: `/creatures/v4/${isCostume ? "costumes/" : ""}${id}.png`, source: [0, 0, ...size],
-    target: [Math.floor((64 - width) / 2), 62 - height, width, height] }];
+  return fitPortrait(id, `/creatures/v4/${isCostume ? "costumes/" : ""}${id}.png`, size);
 };
 
 export const creatureLayersV4 = (recipe: Recipe): CreatureLayer[] => {
-  const layers = portraitLayers(recipe);
+  const portrait = portraitLayer(recipe);
   const legend = LEGENDS.find((design) => design.id === recipe.legend);
-  if (!legend) return layers;
-  return [...layers,
+  if (!legend) return [portrait];
+  return [portrait,
     { id: legend.id, path: `/creatures/v1/${legend.decoration}.png`, source: [0, 0, 64, 64], target: [0, 44, 20, 20] },
     { id: `${legend.id}-right`, path: `/creatures/v1/${legend.decoration}.png`, source: [0, 0, 64, 64], target: [44, 44, 20, 20] },
   ];

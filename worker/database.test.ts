@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import { createDatabase } from "./database";
-import { createRateLimit } from "./rateLimit";
+import { createRateLimit, createRequestLimits } from "./rateLimit";
 const pg = new PGlite();
 const db = createDatabase({
   query: async (sql, params) => (await pg.query(sql, [...params])).rows,
@@ -48,6 +48,21 @@ it("동시 요청 제한은 DB에서 공유되고 다른 키는 독립적이다"
   );
   expect(responses.filter((value) => value.success)).toHaveLength(3);
   expect((await limit.limit({ key: "other" })).success).toBe(true);
+});
+
+it("같은 키도 읽기 60회, 쓰기와 세션 발급 각 30회까지 독립적으로 허용한다", async () => {
+  const clock = vi.spyOn(Date, "now").mockReturnValue(1_800_000_000_000);
+  const limits = createRequestLimits(db);
+  try {
+    for (const [limit, maximum] of [[limits.READ_LIMIT, 60], [limits.WRITE_LIMIT, 30], [limits.SESSION_LIMIT, 30]] as const) {
+      const use = (): Promise<{ success: boolean }> => limit.limit({ key: "shared-client" });
+      const allowed = await Promise.all(Array.from({ length: maximum }, use));
+      expect(allowed.every(attempt => attempt.success)).toBe(true);
+      expect(await use()).toEqual({ success: false });
+    }
+  } finally {
+    clock.mockRestore();
+  }
 });
 
 it("마이그레이션 재실행은 데이터를 보존하고 적용된 파일 변경은 거부한다", async () => {

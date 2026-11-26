@@ -34,7 +34,9 @@ it("회사원 초대와 도감은 영문 카드·초대·공유 미디어를 사
   vi.stubGlobal("fetch", async (path: string) => {
     if (path.endsWith("/profile")) return ok(null);
     if (path.endsWith("/book")) return ok({
-      inviteId: id, inviteExpiresAt: preview.expiresAt, featured: "glassdesk", branches: [{ choice: "glassdesk", own: 1, together: 0 }],
+      inviteId: id, inviteExpiresAt: preview.expiresAt, featured: "glassdesk", branches: [
+        { choice: "scheduledmail", own: 0, together: 2 }, { choice: "glassdesk", own: 1, together: 0 },
+      ],
     });
     if (path.endsWith("/session")) return ok({ active: true });
     if (path.endsWith("/visit")) return ok({ accepted: true });
@@ -46,6 +48,10 @@ it("회사원 초대와 도감은 영문 카드·초대·공유 미디어를 사
   expect(document.querySelectorAll('input[type="checkbox"]')).toHaveLength(8);
   expect(text()).not.toMatch(/[가-힣]/);
   await render(<OfficeCodex locale="en" card="glassdesk" />);
+  const titles = [...document.querySelectorAll(".evolution-shelf > ul h3")].map(heading => heading.textContent);
+  expect(titles).toEqual(["Window Seat", "Scheduled Send"]);
+  expect(document.querySelectorAll(".codex-hints li")).toHaveLength(26);
+  expect(text()).toContain("Together: 2");
   expect(document.querySelector<HTMLInputElement>("#evolution-link")?.value).toContain("/en/office/" + id + "?card=glassdesk");
   expect(document.querySelector('a[href$="/en/glassdesk-card.png"]')).not.toBeNull();
   expect(document.querySelector('a[href$="/en/office-story.mp4"]')).not.toBeNull();

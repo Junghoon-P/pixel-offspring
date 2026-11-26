@@ -17,14 +17,20 @@ assert not missing, f'{len(missing)} missing fusion portraits: {missing}'
 assert files.keys() == expected, 'Unexpected fusion files'
 sizes = {}
 hashes = set()
+
+
+def check_unique(content: bytes, message: str) -> None:
+    digest = hashlib.sha256(content).hexdigest()
+    assert digest not in hashes, message
+    hashes.add(digest)
+
+
 for key, path in sorted(files.items()):
     image = Image.open(path)
     assert image.mode == 'RGBA', key
     assert image.getchannel('A').getextrema() == (0, 255), key
     assert image.getpixel((0, 0))[3] <= 1 and image.getbbox(), key
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    assert digest not in hashes, f'Duplicate portrait: {key}'
-    hashes.add(digest)
+    check_unique(path.read_bytes(), f'Duplicate portrait: {key}')
     sizes[key] = list(image.size)
 manifest = root / 'src/domain/memeFusionSizes.json'
 legacy_sizes = {path.stem: list(Image.open(path).size) for path in
@@ -46,9 +52,7 @@ for name in ('cafe.webp', 'alibi.webp'):
         assert art.size == (640, 640) and art.mode == 'RGBA', name
         low, high = art.getchannel('A').getextrema()
         assert low == 0 and high >= 250, name
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    assert digest not in hashes, f'Duplicate evolution artwork: {name}'
-    hashes.add(digest)
+    check_unique(path.read_bytes(), f'Duplicate evolution artwork: {name}')
 with Image.open(pilot / 'evolution-invite.png') as card:
     assert card.size == (1200, 630) and card.format == 'PNG'
 with (pilot / 'evolution-story.mp4').open('rb') as video:
@@ -60,9 +64,7 @@ for name in ('cat', 'potato', 'frog', 'ghost', 'escape', 'cafe', 'alibi'):
         assert art.format == 'WEBP' and art.size == (640, 640), name
         extrema = art.convert('L').getextrema()
         assert extrema[0] < 40 and extrema[1] > 245, f'Missing doodle ink or paper: {name}'
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    assert digest not in hashes, f'Duplicate evolution artwork: {name}'
-    hashes.add(digest)
+    check_unique(path.read_bytes(), f'Duplicate evolution artwork: {name}')
 with Image.open(mouse / 'evolution-invite.png') as card:
     assert card.size == (1200, 630) and card.format == 'PNG'
 with (mouse / 'evolution-story.mp4').open('rb') as video:
@@ -85,9 +87,7 @@ for name in office_catalog:
             assert art.size == (640, 640), art.size
         low, high = art.convert('L').getextrema()
         assert low < 40 and high > 245, name
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    assert digest not in hashes, name
-    hashes.add(digest)
+    check_unique(path.read_bytes(), name)
 english_catalog = json.loads((root / 'src/domain/officeCopy.en.json').read_text())
 assert english_catalog.keys() == office_catalog.keys(), 'Office language catalogs differ'
 shapes = {'office-survey': (1200, 630), 'office-invite': (1200, 630)}
@@ -101,13 +101,9 @@ for dest in (office, office / 'en'):
         with Image.open(path) as picture:
             assert picture.format == 'PNG' and picture.size == expected_size, path
             picture.verify()
-        digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        assert digest not in hashes, f'Duplicate card or missing translation: {path}'
-        hashes.add(digest)
+        check_unique(path.read_bytes(), f'Duplicate card or missing translation: {path}')
     story = dest / 'office-story.mp4'
     encoded = story.read_bytes()
     assert encoded[4:8] == b'ftyp', story
-    digest = hashlib.sha256(encoded).hexdigest()
-    assert digest not in hashes, f'Duplicate story language: {story}'
-    hashes.add(digest)
+    check_unique(encoded, f'Duplicate story language: {story}')
 print('36 office portraits; Korean and English each passed 8 employee badges, 28 reaction cards, 28 link previews, survey and invite previews, and story.')

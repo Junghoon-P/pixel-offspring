@@ -4,7 +4,7 @@ import type { z } from "zod";
 import { createSurveyProfile } from "../src/domain/survey";
 import { characterSchema, submissionSchema } from "../src/shared/contracts";
 import { hash, parentRecipe, scoreAnswers } from "../src/domain/engine";
-import type { Character } from "../src/domain/model";
+import type { Character, PublicParent } from "../src/domain/model";
 import type { CharacterRow, Env, RequestKey, Session } from "./types";
 import { DAY } from "./types";
 import { allowCreation, fail, json, limit, parseBody } from "./http";
@@ -89,14 +89,16 @@ const createSnapshot = (
     expiresAt: Math.min(now + 90 * DAY, session.expires_at),
   };
 };
+export const parseCharacterSnapshot = (row: CharacterRow): Character =>
+  characterSchema.parse(JSON.parse(row.snapshot));
+export const toPublicParent = ({ traits, createdAt, expiresAt, ...parent }: Character): PublicParent => parent;
+
 const storedCharacter = async (
   env: Env,
   id: string,
   owner: string,
 ): Promise<Character> =>
-  characterSchema.parse(
-    JSON.parse((await readCharacter(env, id, owner)).snapshot),
-  );
+  parseCharacterSnapshot(await readCharacter(env, id, owner));
 export const createCharacter = async (
   request: Request,
   env: Env,
@@ -136,11 +138,7 @@ export const createCharacter = async (
   if (!saved || saved.payload_hash !== digest)
     return fail(409, "KEY_CONFLICT", "같은 요청 키의 내용이 달라요.");
   return json(
-    characterSchema.parse(
-      JSON.parse(
-        (await readCharacter(env, saved.resource_id, session.id)).snapshot,
-      ),
-    ),
+    await storedCharacter(env, saved.resource_id, session.id),
     saved.resource_id === id ? 201 : 200,
   );
 };
@@ -153,9 +151,7 @@ export const listCharacters = async (
   )
     .bind(session.id, Date.now())
     .all<CharacterRow>();
-  return json(
-    rows.results.map((row) => characterSchema.parse(JSON.parse(row.snapshot))),
-  );
+  return json(rows.results.map(parseCharacterSnapshot));
 };
 export const deleteCharacter = async (
   env: Env,

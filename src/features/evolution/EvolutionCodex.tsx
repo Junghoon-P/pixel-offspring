@@ -17,9 +17,17 @@ interface ShelfProps<C extends string> {
   choose: (key: C | "root") => void;
   busy: boolean;
 }
-const BranchRow = <C extends string,>({ book, collection, choose, busy, branch }: ShelfProps<C> & { branch: C }): ReactElement => {
+type Branch<C extends string> = Book<C>["branches"][number];
+
+const featureLabel = <C extends string,>(collection: Collection<C>, name: string): string => {
+  if (collection.series !== "office") return name + "을 대표 생물로";
+  return collection.locale === "en" ? "Feature " + name : name + " 대표로 선택";
+};
+
+const BranchRow = <C extends string,>({ book, collection, choose, busy, branch, entry }: ShelfProps<C> & {
+  branch: C; entry?: Branch<C>;
+}): ReactElement => {
   const locale = collection.locale;
-  const entry = book.branches.find((item) => item.choice === branch);
   const art = collection.recipes[branch];
   if (!entry)
     return (
@@ -48,7 +56,7 @@ const BranchRow = <C extends string,>({ book, collection, choose, busy, branch }
             className="evolution-small"
             disabled={busy}
             onClick={() => choose(branch)}
-            aria-label={collection.series === "office" ? (locale === "en" ? "Feature " + art.name : art.name + " 대표로 선택") : art.name + "을 대표 생물로"}
+            aria-label={featureLabel(collection, art.name)}
           >
             {collection.series === "office" ? officeText(locale, "대표로 선택") : "대표 생물로"}
           </button>
@@ -59,19 +67,25 @@ const BranchRow = <C extends string,>({ book, collection, choose, busy, branch }
 };
 const CollectionShelf = <C extends string,>({ book, collection, choose, busy }: ShelfProps<C>): ReactElement => {
   const locale = collection.locale;
+  const discovered = new Map<C, Branch<C>>();
+  for (const entry of book.branches) {
+    if (!discovered.has(entry.choice)) discovered.set(entry.choice, entry);
+  }
+  const visible = collection.series === "office" ? collection.choices.filter(choice => discovered.has(choice)) : collection.choices;
+  const remaining = collection.series === "office" ? collection.choices.filter(choice => !discovered.has(choice)) : [];
   return (
     <section className="evolution-shelf">
       <h2>
         {collection.series === "office" ? officeText(locale, "발견한 회사원 짤") : "발견한 갈래"} <small>{book.branches.length} / {collection.choices.length}</small>
       </h2>
       <ul>
-        {collection.choices.filter((choice) => collection.series !== "office" || book.branches.some((item) => item.choice === choice)).map((branch) => (
-          <BranchRow key={branch} branch={branch} book={book} collection={collection} busy={busy} choose={choose} />
+        {visible.map((branch) => (
+          <BranchRow key={branch} branch={branch} entry={discovered.get(branch)} book={book} collection={collection} busy={busy} choose={choose} />
         ))}
       </ul>
       {collection.series === "office" && book.branches.length < collection.choices.length && (
         <details className="codex-hints"><summary>{locale === "en" ? `Hints for remaining pairs (${collection.choices.length - book.branches.length})` : `남은 조합 힌트 ${collection.choices.length - book.branches.length}개`}</summary>
-          <ul>{collection.choices.filter((choice) => !book.branches.some((item) => item.choice === choice)).map((choice) => <li key={choice}>{collection.hint(choice)}</li>)}</ul>
+          <ul>{remaining.map((choice) => <li key={choice}>{collection.hint(choice)}</li>)}</ul>
         </details>
       )}
       {collection.series === "office" && <Link className="button secondary" href={collection.startPath}>{officeText(locale, "조합실에서 다른 짤 만들기")}</Link>}
@@ -79,7 +93,7 @@ const CollectionShelf = <C extends string,>({ book, collection, choose, busy }: 
         <div className="evolution-original">
           <EvolutionPicture src={collection.root.image} name={collection.root.name} size={76} />
           <button className="secondary" disabled={busy} onClick={() => choose("root")}>
-            {collection.series === "office" ? (locale === "en" ? "Feature " + collection.root.name : collection.root.name + " 대표로 선택") : collection.root.name + "을 대표 생물로"}
+            {featureLabel(collection, collection.root.name)}
           </button>
         </div>
       )}

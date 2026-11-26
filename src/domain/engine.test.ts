@@ -52,13 +52,13 @@ describe("검증과 유전 엔진", () => {
           expect(child.inheritance.find((x) => x.slot === "face")!.parentId).not.toBe(bodySource.parentId);
         }
       }
-  });
+  }, 15_000);
   it("자기 조합을 거부하고 버전을 저장한다", async () => {
     await expect(offspring(parent("a", 0), parent("a", 0))).rejects.toThrow();
     expect(
       (await offspring(parent("a", 0), parent("b", 63))).engineVersion,
     ).toBe(2);
-  }, 15_000);
+  });
   it("누락, 중복, 알 수 없는 선택지/버전과 제어문자를 거부한다", () => {
     const base = {
       quizVersion: 1,

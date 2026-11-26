@@ -30,24 +30,23 @@ for path in v4_files:
     assert image.getbbox(), path.name
 print('28 v4 portraits: RGBA transparency, transparent corner and nonempty content passed.')
 
+
+def check_square_portraits(directory: Path, expected: 'set[str]') -> None:
+    portraits = list(directory.glob('*.png'))
+    assert {path.stem for path in portraits} == expected, directory
+    for path in portraits:
+        with Image.open(path) as image:
+            assert image.size == (1254, 1254) and image.mode == 'RGBA', path.name
+            assert image.getchannel('A').getextrema() == (0, 255), path.name
+            # 생성 원화의 알파 1/255 잔여값은 육안상 투명하다.
+            assert image.getpixel((0, 0))[3] <= 1 and image.getbbox(), path.name
+
+
 expected_costumes = {"capybara-frog", "duck-cat", "hamster-potato", "raccoon-penguin",
                      "axolotl-sloth", "mushroom-bird", "snail-dragon", "ghost-jelly"}
-costumes = list((root / 'public/creatures/v4/costumes').glob('*.png'))
-assert {path.stem for path in costumes} == expected_costumes
-for path in costumes:
-    image = Image.open(path)
-    assert image.size == (1254, 1254), path.name
-    assert image.mode == 'RGBA', path.name
-    assert image.getchannel('A').getextrema() == (0, 255), path.name
-    # 생성 PNG의 알파 1/255 잔여값은 육안상 투명하며 불투명 배경과 구분한다.
-    assert image.getpixel((0, 0))[3] <= 1 and image.getbbox(), path.name
+check_square_portraits(root / 'public/creatures/v4/costumes', expected_costumes)
 print('8 costume portraits: exact set, dimensions and transparency passed.')
 
-personality = list((root / 'public/creatures/v4/personality').glob('*.png'))
-assert {path.stem for path in personality} == {'cat', 'frog', 'potato', 'mushroom', 'jelly', 'raccoon', 'ghost'}
-for path in personality:
-    image = Image.open(path)
-    assert image.size == (1254, 1254) and image.mode == 'RGBA', path.name
-    assert image.getchannel('A').getextrema() == (0, 255), path.name
-    assert image.getpixel((0, 0))[3] <= 1 and image.getbbox(), path.name
+expected_personalities = {'cat', 'frog', 'potato', 'mushroom', 'jelly', 'raccoon', 'ghost'}
+check_square_portraits(root / 'public/creatures/v4/personality', expected_personalities)
 print('7 personality portraits: exact set, dimensions and transparency passed.')

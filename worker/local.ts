@@ -1,7 +1,7 @@
 import type { LocalDatabase } from "../scripts/localDatabase";
 import type { Env } from "./types";
 import { LOCAL_APP_ORIGIN } from "./config";
-import { createRateLimit } from "./rateLimit";
+import { createRequestLimits } from "./rateLimit";
 export const usesLocalDatabase = (): boolean =>
   process.env.VERCEL !== "1" &&
   (process.env.NODE_ENV === "development" ||
@@ -25,8 +25,6 @@ export const localEnvironment = async (): Promise<Env> => {
     LOCAL_DEV: "true",
     CREATION_ENABLED: "true",
     CRON_SECRET: process.env.E2E_DB_TOKEN,
-    READ_LIMIT: createRateLimit(DB, "read", 60),
-    WRITE_LIMIT: createRateLimit(DB, "write", 30),
-    SESSION_LIMIT: createRateLimit(DB, "session", 30),
+    ...createRequestLimits(DB),
   };
 };

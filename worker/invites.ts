@@ -1,6 +1,6 @@
-import { characterSchema, inviteInputSchema } from "../src/shared/contracts";
+import { inviteInputSchema } from "../src/shared/contracts";
 import { hash } from "../src/domain/engine";
-import { readCharacter } from "./characters";
+import { parseCharacterSnapshot, readCharacter, toPublicParent } from "./characters";
 import { allowCreation, fail, json, limit, parseBody } from "./http";
 import { DAY } from "./types";
 import type {
@@ -26,12 +26,7 @@ export const previewInvite = async (
 ): Promise<Response> => {
   const invite = await readInvite(env, id),
     row = await readCharacter(env, invite.character_id);
-  const {
-    traits: _,
-    createdAt: __,
-    expiresAt: ___,
-    ...parent
-  } = characterSchema.parse(JSON.parse(row.snapshot));
+  const parent = toPublicParent(parseCharacterSnapshot(row));
   return json({ parent, expiresAt: invite.expires_at });
 };
 const inviteResponse = (env: Env, row: InviteRow, status = 200): Response =>

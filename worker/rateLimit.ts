@@ -1,3 +1,4 @@
+import type { Env } from "./types";
 import type { Database } from "./database";
 import { hash } from "../src/domain/engine";
 export interface RequestLimit {
@@ -21,4 +22,10 @@ export const createRateLimit = (
       .first<{ count: number }>();
     return { success: row !== null && row.count <= maximum };
   },
+});
+
+export const createRequestLimits = (db: Database): Pick<Env, "READ_LIMIT" | "WRITE_LIMIT" | "SESSION_LIMIT"> => ({
+  READ_LIMIT: createRateLimit(db, "read", 60),
+  WRITE_LIMIT: createRateLimit(db, "write", 30),
+  SESSION_LIMIT: createRateLimit(db, "session", 30),
 });

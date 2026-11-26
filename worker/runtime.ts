@@ -1,6 +1,6 @@
 import { createNeonDatabase } from "./neon";
 import { readConfig } from "./config";
-import { createRateLimit } from "./rateLimit";
+import { createRequestLimits } from "./rateLimit";
 import { usesLocalDatabase, localEnvironment } from "./local";
 import type { Env } from "./types";
 let cached: Env | undefined;
@@ -13,9 +13,7 @@ export const runtimeEnvironment = async (): Promise<Env> => {
     ...config,
     DB,
     LOCAL_DEV: "false",
-    READ_LIMIT: createRateLimit(DB, "read", 60),
-    WRITE_LIMIT: createRateLimit(DB, "write", 30),
-    SESSION_LIMIT: createRateLimit(DB, "session", 30),
+    ...createRequestLimits(DB),
   };
   return cached;
 };

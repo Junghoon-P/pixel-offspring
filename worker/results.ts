@@ -1,12 +1,11 @@
 import {
-  characterSchema,
   cursorSchema,
   pairInputSchema,
   resultSchema,
 } from "../src/shared/contracts";
 import { offspring } from "../src/domain/engine";
 import type { PublicResult } from "../src/domain/model";
-import { readCharacter } from "./characters";
+import { parseCharacterSnapshot, readCharacter, toPublicParent } from "./characters";
 import { readInvite } from "./invites";
 import { allowCreation, fail, json, limit, parseBody } from "./http";
 import type { Env, ResultRow, Session, CharacterRow } from "./types";
@@ -64,16 +63,12 @@ const createResultSnapshot = async (
   rows: CharacterRow[],
 ): Promise<PublicResult> => {
   const [a, b] = rows;
-  const parents = rows.map((row) =>
-    characterSchema.parse(JSON.parse(row.snapshot)),
-  );
+  const parents = rows.map(parseCharacterSnapshot);
   const now = Date.now(),
     id = crypto.randomUUID();
   return {
     resultId: id,
-    parents: parents.map(
-      ({ traits: _, createdAt: __, expiresAt: ___, ...parent }) => parent,
-    ),
+    parents: parents.map(toPublicParent),
     child: await offspring(parents[0], parents[1]),
     createdAt: now,
     expiresAt: Math.min(a.expires_at, b.expires_at),
