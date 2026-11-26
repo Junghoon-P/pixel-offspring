@@ -9,7 +9,7 @@ import { OfficeProfilePage } from "./OfficeProfilePage";
 import { OfficeQuiz } from "./OfficeQuiz";
 import { QuizPage } from "../QuizPage";
 import { officeAnimal, parseOfficeCard } from "../../domain/office";
-import { officeAssetFor, officeRecipesFor } from "../../domain/officeLocale";
+import { OFFICE_INVITE, officeAssetFor, officeRecipesFor } from "../../domain/officeLocale";
 import { idSchema } from "../../shared/contracts";
 import { parseJourney, type JourneyQuery } from "../../shared/officeJourney";
 import { officeMetadata } from "../../shared/officeSeo";
@@ -55,7 +55,7 @@ export interface InviteProps extends RouteProps { params: Promise<{ id: string }
 export const inviteMetadata = (locale: Locale, query: JourneyQuery): Metadata => {
   const card = parseOfficeCard(query.card);
   const art = card && officeRecipesFor(locale)[card];
-  const question = locale === "en" ? "Which pair is your team?" : "우리 팀에서 둘을 합치면?";
+  const question = locale === "en" ? "Which pair is your team?" : OFFICE_INVITE;
   const title = art ? art.name + " · " + question : question;
   const description = art?.line ?? summaries.mix[locale === "en" ? 1 : 0];
   return officeMetadata({ title, description, locale, path: "/office", image: art?.preview ?? officeAssetFor("office-invite.png", locale), alt: art?.description });

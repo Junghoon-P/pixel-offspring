@@ -4,7 +4,8 @@ import sitemap from "../app/sitemap";
 import robots from "../app/robots";
 import { officeMetadata, indexableDeployment } from "./officeSeo";
 import { surfaceMetadata } from "../features/office/OfficeRoutes";
-import { catalogMetadata, getCatalogKeys, OfficeCatalog, OfficeCatalogEntry } from "../features/office/OfficeCatalog";
+import { OFFICE_CATALOG_KEYS } from "../domain/office";
+import { catalogMetadata, OfficeCatalog, OfficeCatalogEntry } from "../features/office/OfficeCatalog";
 
 it("운영에서만 공개 페이지 색인을 허용하고 요청별 사원증과 초대는 제외한다", () => {
   expect(indexableDeployment({ NODE_ENV: "production", VERCEL: "1", VERCEL_ENV: "production" })).toBe(true);
@@ -39,7 +40,7 @@ it("사이트맵 양 언어 URL 78개와 검색용 캐릭터 링크 및 조합 �
   for (const locale of ["ko", "en"] as const) {
     const prefix = locale === "en" ? "/en" : "";
     const listing = renderToStaticMarkup(<OfficeCatalog locale={locale} />);
-    for (const slug of getCatalogKeys()) {
+    for (const slug of OFFICE_CATALOG_KEYS) {
       const path = prefix + "/office/characters/" + slug;
       expect(paths).toContain(path);
       expect(listing).toContain('href="' + path + '"');

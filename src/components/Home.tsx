@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import Link from "next/link";
 import { DemoDisclosure } from "./DemoDisclosure";
 import { OfficeRoster } from "./OfficeRoster";
-import { journeyPath, type Journey } from "../shared/officeJourney";
+import { journeyPath, officeCatalogPath, type Journey } from "../shared/officeJourney";
 import { OfficeHomeVisit } from "../features/evolution/useEvolutionVisibility";
 
 export const Home = ({ journey = {}, locale = "ko" }: { journey?: Journey; locale?: Locale }): ReactElement => (
@@ -23,7 +23,7 @@ export const Home = ({ journey = {}, locale = "ko" }: { journey?: Journey; local
     <section className="home-routes">
       <Link href={journeyPath("/me", journey, locale)}><strong>{officeText(locale, "내 사원증")}</strong><span>{officeText(locale, "내 동물과 내가 고른 답 보기")}</span></Link>
       <Link href={journeyPath("/office", journey, locale)}><strong>{officeText(locale, "회사원 도감")}</strong><span>{officeText(locale, "동료와 발견한 조합 다시 보기")}</span></Link>
-      <Link href={localePath("/office/characters", locale)}><strong>{officeText(locale, "동물 사원 소개")}</strong><span>{officeText(locale, "모든 동물 사원 만나기")}</span></Link>
+      <Link href={localePath(officeCatalogPath(), locale)}><strong>{officeText(locale, "동물 사원 소개")}</strong><span>{officeText(locale, "모든 동물 사원 만나기")}</span></Link>
     </section>
     {locale === "ko" && <DemoDisclosure />}
   </div>

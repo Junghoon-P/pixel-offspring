@@ -1,7 +1,10 @@
 import { localePath, type Locale } from "./locale";
 import { idSchema } from "./contracts";
 import { evolutionChannel } from "../domain/evolution";
-import { parseOfficeCard, type OfficeChoice } from "../domain/office";
+import { parseOfficeCard, type OfficeAnimal, type OfficeChoice } from "../domain/office";
+
+export const officeCatalogPath = (slug?: OfficeAnimal | OfficeChoice): string =>
+  "/office/characters" + (slug ? "/" + slug : "");
 
 export interface Journey {
   from?: "kakao" | "instagram";

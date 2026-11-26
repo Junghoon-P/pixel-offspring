@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { officeChoice, OFFICE_ROSTER } from "../domain/office";
+import { OFFICE_CATALOG_KEYS } from "../domain/office";
+import { officeCatalogPath } from "../shared/officeJourney";
 import { languageUrls, siteUrl } from "../shared/officeSeo";
 import { localePath } from "../shared/locale";
 
 const sitemap = (): MetadataRoute.Sitemap => {
-  const base = "/office/characters";
-  const paths = ["/", "/office/mix", base, ...[...OFFICE_ROSTER, ...officeChoice.options].map(key => base + "/" + key)];
+  const paths = ["/", "/office/mix", officeCatalogPath(), ...OFFICE_CATALOG_KEYS.map(officeCatalogPath)];
   return paths.flatMap(path => (["ko", "en"] as const).map(locale => ({
     url: siteUrl(localePath(path, locale)), alternates: { languages: languageUrls(path) },
   })));

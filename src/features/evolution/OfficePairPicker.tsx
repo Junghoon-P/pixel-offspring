@@ -3,7 +3,7 @@ import { officeText } from "../office/officeText";
 import type { Locale } from "../../shared/locale";
 import { useState, type ReactElement } from "react";
 import { officeAnimalsFor } from "../../domain/officeLocale";
-import { OFFICE_ROSTER, OFFICE_RECIPES, officeChoice, type OfficeAnimal, type OfficeChoice } from "../../domain/office";
+import { OFFICE_ROSTER, OFFICE_PARENTS, officeChoice, type OfficeAnimal, type OfficeChoice } from "../../domain/office";
 import { EvolutionPicture } from "./EvolutionParts";
 
 import { fetchOfficeProfile } from "../../shared/officeProfileApi";
@@ -18,9 +18,9 @@ interface Props {
 export const OfficePairPicker = ({ busy, choose, locale = "ko", initialPair, initialAnimal }: Props): ReactElement => {
   const profile = useResource(fetchOfficeProfile, "picker-profile");
   const [selection, setPicked] = useState<OfficeAnimal[]>();
-  const preset = initialPair ? OFFICE_RECIPES[initialPair].parents : [initialAnimal ?? profile.data?.animal ?? "snail"];
+  const preset = initialPair ? OFFICE_PARENTS[initialPair] : [initialAnimal ?? profile.data?.animal ?? "snail"];
   const picked: readonly OfficeAnimal[] = selection ?? preset;
-  const choice = officeChoice.options.find((key) => OFFICE_RECIPES[key].parents.every((animal) => picked.includes(animal)));
+  const choice = officeChoice.options.find((key) => OFFICE_PARENTS[key].every((animal) => picked.includes(animal)));
   const toggle = (animal: OfficeAnimal): void => setPicked(picked.includes(animal) ? picked.filter((item) => item !== animal) : [...picked, animal]);
   return (
     <fieldset className="office-picker" aria-busy={profile.loading || busy} disabled={profile.loading || busy}>

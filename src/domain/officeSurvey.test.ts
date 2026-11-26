@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { OFFICE_QUESTIONS, officeAnswers, officeProfile, scoreOfficeAnswers } from "./officeSurvey";
-import { OFFICE_ANIMALS } from "./office";
+import { OFFICE_ROSTER } from "./office";
 
 it("다섯 가지 서로 다른 상황에 각 다섯 개의 선택지가 있다", () => {
   expect(OFFICE_QUESTIONS).toHaveLength(5);
@@ -41,5 +41,5 @@ it("확장 설문의 3125개 응답 모두 유효한 결과로 이어지고 여�
     const answers = officeAnswers.parse(Array.from({ length: 5 }, (_, i) => Math.floor(n / 5 ** i) % 5));
     animals.add(officeProfile.parse({ animal: scoreOfficeAnswers(answers), answers }).animal);
   }
-  expect([...animals].sort()).toEqual(Object.keys(OFFICE_ANIMALS).sort());
+  expect([...animals].sort()).toEqual([...OFFICE_ROSTER].sort());
 });

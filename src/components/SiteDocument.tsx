@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import Link from "next/link";
 import { metadataOrigin } from "../../worker/config";
 import { SiteHeader } from "./SiteHeader";
+import { officeCatalogPath } from "../shared/officeJourney";
 import { localePath, type Locale } from "../shared/locale";
 import "../style.css";
 import "../evolution.css";
@@ -25,7 +26,7 @@ export const SiteDocument = ({ children, locale }: { children: ReactNode; locale
     <footer className="site-footer">
       <div><strong>{en ? "Office Animals" : "우리 무슨 조합?"}</strong><p>{en ? "Your badge and collection live in this browser." : "이 브라우저에서 사원증과 도감을 관리해요."}</p></div>
       <div className="archive-links">
-        <Link href={localePath("/office/characters", locale)}>{en ? "Meet the animals" : "동물 사원 소개"}</Link>
+        <Link href={localePath(officeCatalogPath(), locale)}>{en ? "Meet the animals" : "동물 사원 소개"}</Link>
         <Link href="/me/classic">{en ? "Korean creature archive" : "기존 생물 보관함"}</Link>
         {!en && <><Link href="/create/classic">기존 10문항 설문</Link><Link href="/e/start">고양이·감자 도감</Link></>}
       </div>
