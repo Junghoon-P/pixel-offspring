@@ -1,0 +1,9 @@
+import type { Metadata } from "next";
+import type { ReactElement } from "react";
+import { OfficeRoute, surfaceMetadata, type RouteProps } from "../../features/office/OfficeRoutes";
+
+export const generateMetadata = async ({ searchParams }: RouteProps): Promise<Metadata> =>
+  surfaceMetadata("home", "ko", await searchParams);
+const Page = async ({ searchParams }: RouteProps): Promise<ReactElement> =>
+  <OfficeRoute surface="home" locale="ko" query={await searchParams} />;
+export default Page;

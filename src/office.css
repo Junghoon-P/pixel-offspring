@@ -45,7 +45,7 @@ main:has(.home-page) { max-width: 1080px; padding: 30px 32px 42px; }
 .roster-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; }
 .roster-tabs button { font-size: 12px; padding: 5px 8px; background: var(--paper); border: 1px solid #7c8473; border-radius: 4px; min-height: 36px; }
 .roster-tabs button[aria-pressed="true"] { background: var(--ink); color: white; }
-.home-routes { display: grid; grid-template-columns: 1fr 1fr; margin: 20px 0; gap: 12px; }
+.home-routes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0; gap: 12px; }
 .home-routes a { padding: 17px 20px; border: 1px solid var(--rule); border-radius: 7px; background: var(--paper); text-decoration: none; }
 .home-routes strong, .home-routes span { display: block; }
 .home-routes strong { font-size: 19px; }
@@ -97,7 +97,7 @@ main:has(.home-page) { max-width: 1080px; padding: 30px 32px 42px; }
   .site-brand { font-size: 17px; gap: 7px; }
   .site-brand i { width: 17px; height: 22px; }
   main, main:has(.home-page) { padding: 20px 16px 34px; }
-  .home-routes { gap: 8px; margin: 12px 0; }
+  .home-routes { grid-template-columns: 1fr; gap: 8px; margin: 12px 0; }
   .home-routes a { padding: 13px 12px; }
   .home-routes strong { font-size: 17px; }
   .home-routes span { font-size: 12px; }

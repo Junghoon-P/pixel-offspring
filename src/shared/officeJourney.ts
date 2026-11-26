@@ -1,3 +1,4 @@
+import { localePath, type Locale } from "./locale";
 import { idSchema } from "./contracts";
 import { evolutionChannel } from "../domain/evolution";
 import { parseOfficeCard, type OfficeChoice } from "../domain/office";
@@ -16,14 +17,16 @@ export const parseJourney = (query: JourneyQuery): Journey => {
     officeInvite: id, card: id ? parseOfficeCard(query.card) : undefined,
   };
 };
-export const journeyPath = (path: string, journey: Journey): string => {
+export const journeyPath = (path: string, journey: Journey, locale: Locale = "ko"): string => {
   const query = new URLSearchParams();
   if (journey.from) query.set("from", journey.from);
+  if (path === "/" && locale === "ko" && journey.from) query.set("series", "office");
   if (journey.officeInvite) query.set("officeInvite", journey.officeInvite);
   if (journey.card) query.set("card", journey.card);
-  return query.size ? path + "?" + query.toString() : path;
+  const pathname = localePath(path, locale);
+  return query.size ? pathname + "?" + query.toString() : pathname;
 };
-export const pairingPath = (journey: Journey): string =>
+export const pairingPath = (journey: Journey, locale: Locale = "ko"): string =>
   journey.officeInvite
-    ? "/office/" + journey.officeInvite + (journey.card ? "?card=" + journey.card : "")
-    : journeyPath("/office/mix", { from: journey.from });
+    ? journeyPath("/office/" + journey.officeInvite, { from: journey.from, card: journey.card }, locale)
+    : journeyPath("/office/mix", { from: journey.from }, locale);

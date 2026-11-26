@@ -1,0 +1,210 @@
+{
+  "snail": {
+    "name": "Desk Snail",
+    "line": "On my way. Bringing the desk.",
+    "description": "A snail carries its desk and laptop on its shell."
+  },
+  "meerkat": {
+    "name": "Office Meerkat",
+    "line": "Wait, are we all still here?",
+    "description": "A meerkat peers over a cubicle wall, bag in hand."
+  },
+  "turtle": {
+    "name": "Call Turtle",
+    "line": "Yep, still on the call.",
+    "description": "A ringing phone sends a turtle into its shell. One thumb sticks out."
+  },
+  "octopus": {
+    "name": "Office Octopus",
+    "line": "Sure, I can take that too.",
+    "description": "An octopus holds a coffee, a laptop and a stamp in different arms."
+  },
+  "hamster": {
+    "name": "Deadline Hamster",
+    "line": "Still running. Same spot.",
+    "description": "A hamster sprints on a wheel with a stack of papers."
+  },
+  "gecko": {
+    "name": "Meeting Gecko",
+    "line": "Ping me when the room's free. I'm on the door.",
+    "description": "A gecko clings to a glass meeting room door and looks inside."
+  },
+  "squirrel": {
+    "name": "Inbox Squirrel",
+    "line": "Anything I'm CC'd on goes in my cheeks.",
+    "description": "A squirrel has both cheeks stuffed with envelopes from its inbox."
+  },
+  "owl": {
+    "name": "Night Owl",
+    "line": "Wrote it tonight. You'll get it at nine.",
+    "description": "An owl sets a delivery time for an email on its laptop at night."
+  },
+  "commute": {
+    "name": "Exit Scout",
+    "line": "I left. My neck's still checking if anyone noticed.",
+    "description": "A snail carries its desk out while its long meerkat neck turns back.",
+    "hint": "The desk is out the door. The head is facing the other way."
+  },
+  "booth": {
+    "name": "Room for One",
+    "line": "Booked us a room. It's on my back.",
+    "description": "A snail takes a call at a desk inside a turtle shell.",
+    "hint": "Your meeting room is crawling down the hall."
+  },
+  "lookout": {
+    "name": "Cubicle Lookout",
+    "line": "No idea who's still here. Next team's gone though.",
+    "description": "A meerkat neck stretches out of a turtle shell and over three cubicle walls.",
+    "hint": "Somebody knows who left before you can even see their face."
+  },
+  "deskpool": {
+    "name": "Walking Supply Closet",
+    "line": "Yep, I've got the stapler too.",
+    "description": "A snail reaches out with several arms to hand out supplies from its desk shell.",
+    "hint": "You reach for a pen and the whole drawer walks off."
+  },
+  "switchboard": {
+    "name": "Show of Hands",
+    "line": "That was one yes. I just have eight hands.",
+    "description": "A meerkat peeks over a cubicle with eight arms raised.",
+    "hint": "More votes than people in the meeting."
+  },
+  "mutecrew": {
+    "name": "Mute Patrol",
+    "line": "Can you hear me? Oh. I muted everyone.",
+    "description": "A turtle hides in its shell and mutes several microphones at once.",
+    "hint": "The presentation starts and every mic goes quiet."
+  },
+  "treadmill": {
+    "name": "Pedal Power",
+    "line": "Laptop's at 1%. Gotta keep running.",
+    "description": "A hamster charges a laptop by running inside a snail-shell wheel.",
+    "hint": "The faster it runs, the longer the battery lasts."
+  },
+  "clockwatch": {
+    "name": "Clock Watcher",
+    "line": "Need it to be six? Give me a sec. I'll push the hand.",
+    "description": "A meerkat inside a clock wheel pushes the minute hand toward six.",
+    "hint": "Six o'clock could use a little push."
+  },
+  "lunchbreak": {
+    "name": "Lunch Scout",
+    "line": "What's for lunch? Hang on, I'm at the counter.",
+    "description": "A hamster with a turtle shell runs with a cafeteria tray.",
+    "hint": "The tray gets there before anyone picks a place."
+  },
+  "ratrace": {
+    "name": "Approval Loop",
+    "line": "I submitted it. Then I sent it back to myself.",
+    "description": "A hamster uses octopus arms to pass the same form around a wheel for approval.",
+    "hint": "The paperwork makes a full lap and lands on the same desk."
+  },
+  "glassdesk": {
+    "name": "Window Seat",
+    "line": "Got a window seat. Literally on the window.",
+    "description": "A snail and its desk cling sideways to a glass wall.",
+    "hint": "All the floor spots are taken. Try the window."
+  },
+  "mailcart": {
+    "name": "Roving Mailbox",
+    "line": "Stay there. The mailbox is coming to you.",
+    "description": "A snail carries a mailbox on its back and envelopes in its cheeks.",
+    "hint": "Look away for a second and the mail slot has moved."
+  },
+  "nightdesk": {
+    "name": "Roaming Night Desk",
+    "line": "Looking for the night desk? Just passed the kitchen.",
+    "description": "An owl-eyed snail carries a lit desk down a dark hallway.",
+    "hint": "The last desk with its light on keeps getting closer."
+  },
+  "windowwatch": {
+    "name": "Glass Lookout",
+    "line": "I'll ping you when they're done. Great view from here.",
+    "description": "A meerkat clings to a glass wall with gecko feet, neck stretched out.",
+    "hint": "Raise the blinds and someone's already looking back."
+  },
+  "ccscout": {
+    "name": "CC Watch",
+    "line": "Saw I got dropped from CC. What'd I miss?",
+    "description": "A meerkat with envelopes in its cheeks looks over a cubicle wall.",
+    "hint": "Someone disappears from CC and a head pops up."
+  },
+  "dawnwatch": {
+    "name": "Night Lookout",
+    "line": "Lights just went out across the street. It's officially just us.",
+    "description": "An owl-eyed meerkat peers through a telescope into the night.",
+    "hint": "It can tell you exactly when the last team went home."
+  },
+  "glassbooth": {
+    "name": "Stick-On Booth",
+    "line": "Added a meeting room. It's stuck to the glass.",
+    "description": "A turtle uses gecko feet to hang its shell booth on a glass wall.",
+    "hint": "Your room booking came with a wall number."
+  },
+  "shellarchive": {
+    "name": "Shell Archive",
+    "line": "Last year's file? Second drawer on my back.",
+    "description": "A turtle with squirrel cheeks slides open a file drawer in its shell.",
+    "hint": "Grab the folder before the cabinet heads down the hall."
+  },
+  "nightbooth": {
+    "name": "After-Hours Booth",
+    "line": "I'll take the late call. Nobody can hear me in here.",
+    "description": "An owl-eyed turtle wears a headset inside its soundproof shell booth.",
+    "hint": "Someone was on calls all night. The next desk never heard a thing."
+  },
+  "suctiondesk": {
+    "name": "Suction Crew",
+    "line": "No ladder needed. Two arms on the glass, six to type.",
+    "description": "An octopus holds on to a glass wall with suction cups and types with its free arms.",
+    "hint": "It still has hands free halfway up the wall."
+  },
+  "ccreply": {
+    "name": "Reply All Eight",
+    "line": "Eight replies? Yeah, all me.",
+    "description": "An octopus pulls envelopes from its cheeks and sends replies with all eight arms.",
+    "hint": "Eight notifications. One sender."
+  },
+  "nightshift": {
+    "name": "Alarm Octet",
+    "line": "Hit snooze. The other seven went off.",
+    "description": "An owl-eyed octopus holds an alarm clock in each of its eight arms.",
+    "hint": "Snooze one and seven more arms reach over."
+  },
+  "wallwheel": {
+    "name": "Wall Runner",
+    "line": "That thumping? Yeah, I'm running on the wall again.",
+    "description": "A hamster runs in a wheel held against the glass by gecko feet.",
+    "hint": "You can hear footsteps coming from the wall."
+  },
+  "mailwheel": {
+    "name": "Mail Loop",
+    "line": "Sent it. Should be back at my desk in one lap.",
+    "description": "A hamster with squirrel cheeks runs a wheel full of envelopes.",
+    "hint": "That's the third time the same envelope has gone by."
+  },
+  "clockwheel": {
+    "name": "Clock Runner",
+    "line": "Second hand stopped? Just grabbing water.",
+    "description": "An owl-eyed hamster runs inside a giant clock wheel.",
+    "hint": "When it takes a water break, so does the clock."
+  },
+  "stickynote": {
+    "name": "Window Mail",
+    "line": "Left you a message. Peel it off before you open the window.",
+    "description": "A gecko takes envelopes out of its cheeks and sticks them to a window.",
+    "hint": "Every new message blocks a little more daylight."
+  },
+  "nightglass": {
+    "name": "Window Patrol",
+    "line": "Those eyes outside? Just me. Go ahead and lock up.",
+    "description": "An owl-eyed gecko makes its rounds on the office windows at night.",
+    "hint": "Turn off the lights and two round eyes appear on the glass."
+  },
+  "scheduledmail": {
+    "name": "Scheduled Send",
+    "line": "Three emails queued for nine. Still in my cheeks.",
+    "description": "An owl-eyed squirrel waits by a clock with scheduled emails tucked in its cheeks.",
+    "hint": "Watch its cheeks deflate when the clock strikes nine."
+  }
+}

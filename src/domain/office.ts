@@ -1,8 +1,9 @@
 import { z } from "zod";
-import officeCopy from "./officeCopy.json";
+import officeCopy from "./officeCopy.json" with { type: "json" };
 import { evolutionBook, evolutionPreview } from "./evolution";
 
-export const officeChoice = z.enum(["commute", "booth", "lookout", "deskpool", "switchboard", "mutecrew", "treadmill", "clockwatch", "lunchbreak", "ratrace"]);
+export const officeChoice = z.enum(["commute", "booth", "lookout", "deskpool", "switchboard", "mutecrew", "treadmill", "clockwatch", "lunchbreak", "ratrace",
+  "glassdesk", "mailcart", "nightdesk", "windowwatch", "ccscout", "dawnwatch", "glassbooth", "shellarchive", "nightbooth", "suctiondesk", "ccreply", "nightshift", "wallwheel", "mailwheel", "clockwheel", "stickynote", "nightglass", "scheduledmail"]);
 export const officeFeature = z.enum(["root", ...officeChoice.options]);
 export const officeBook = evolutionBook.extend({
   featured: officeFeature,
@@ -26,11 +27,15 @@ export const OFFICE_ANIMALS = {
   turtle: { ...officeCopy.turtle, image: ART + "/turtle.webp" },
   octopus: { ...officeCopy.octopus, image: ART + "/octopus.webp" },
   hamster: { ...officeCopy.hamster, image: ART + "/hamster.webp" },
+  gecko: { ...officeCopy.gecko, image: ART + "/gecko.webp" },
+  squirrel: { ...officeCopy.squirrel, image: ART + "/squirrel.webp" },
+  owl: { ...officeCopy.owl, image: ART + "/owl.webp" },
 };
 export type OfficeAnimal = keyof typeof OFFICE_ANIMALS;
 export const badgeImage = (animal: OfficeAnimal): string => ART + "/" + animal + "-badge.png";
-export const OFFICE_ROSTER: readonly OfficeAnimal[] = ["snail", "meerkat", "turtle", "octopus", "hamster"];
-interface OfficeRecipe {
+export const OFFICE_ROSTER = ["snail", "meerkat", "turtle", "octopus", "hamster", "gecko", "squirrel", "owl"] as const satisfies readonly OfficeAnimal[];
+export const officeAnimal = z.enum(OFFICE_ROSTER);
+export interface OfficeRecipe {
   parents: readonly [OfficeAnimal, OfficeAnimal];
   name: string;
   line: string;
@@ -40,20 +45,38 @@ interface OfficeRecipe {
   card: string;
   preview: string;
 }
-const recipe = (key: OfficeChoice, parents: OfficeRecipe["parents"], hint: string): OfficeRecipe => ({
-  ...officeCopy[key], parents, hint, image: ART + "/" + key + ".webp", card: ART + "/" + key + "-card.png",
+const recipe = (key: OfficeChoice, parents: OfficeRecipe["parents"]): OfficeRecipe => ({
+  ...officeCopy[key], parents, image: ART + "/" + key + ".webp", card: ART + "/" + key + "-card.png",
   preview: ART + "/" + key + "-preview.png",
 });
 export const OFFICE_RECIPES: Record<OfficeChoice, OfficeRecipe> = {
-  commute: recipe("commute", ["snail", "meerkat"], "몸은 나갔는데 고개가 자꾸 돌아가요."),
-  booth: recipe("booth", ["snail", "turtle"], "회의실이 복도를 기어가요."),
-  lookout: recipe("lookout", ["meerkat", "turtle"], "몸은 숨었는데 옆 팀 퇴근 소식은 제일 빨라요."),
-  deskpool: recipe("deskpool", ["snail", "octopus"], "문구함이 먼저 자리를 뜨기도 해요."),
-  switchboard: recipe("switchboard", ["meerkat", "octopus"], "참석 인원보다 찬성표가 많아요."),
-  mutecrew: recipe("mutecrew", ["turtle", "octopus"], "발표가 시작되자 모두 조용해졌어요."),
-  treadmill: recipe("treadmill", ["snail", "hamster"], "숨이 찰수록 배터리가 차요."),
-  clockwatch: recipe("clockwatch", ["meerkat", "hamster"], "퇴근이 늦어지면 시계를 직접 돌려요."),
-  lunchbreak: recipe("lunchbreak", ["turtle", "hamster"], "메뉴를 정할 때쯤 식판이 도착해요."),
-  ratrace: recipe("ratrace", ["octopus", "hamster"], "결재가 한 바퀴 돌아 제자리로 와요."),
+  commute: recipe("commute", ["snail", "meerkat"]),
+  booth: recipe("booth", ["snail", "turtle"]),
+  lookout: recipe("lookout", ["meerkat", "turtle"]),
+  deskpool: recipe("deskpool", ["snail", "octopus"]),
+  switchboard: recipe("switchboard", ["meerkat", "octopus"]),
+  mutecrew: recipe("mutecrew", ["turtle", "octopus"]),
+  treadmill: recipe("treadmill", ["snail", "hamster"]),
+  clockwatch: recipe("clockwatch", ["meerkat", "hamster"]),
+  lunchbreak: recipe("lunchbreak", ["turtle", "hamster"]),
+  ratrace: recipe("ratrace", ["octopus", "hamster"]),
+  glassdesk: recipe("glassdesk", ["snail", "gecko"]),
+  mailcart: recipe("mailcart", ["snail", "squirrel"]),
+  nightdesk: recipe("nightdesk", ["snail", "owl"]),
+  windowwatch: recipe("windowwatch", ["meerkat", "gecko"]),
+  ccscout: recipe("ccscout", ["meerkat", "squirrel"]),
+  dawnwatch: recipe("dawnwatch", ["meerkat", "owl"]),
+  glassbooth: recipe("glassbooth", ["turtle", "gecko"]),
+  shellarchive: recipe("shellarchive", ["turtle", "squirrel"]),
+  nightbooth: recipe("nightbooth", ["turtle", "owl"]),
+  suctiondesk: recipe("suctiondesk", ["octopus", "gecko"]),
+  ccreply: recipe("ccreply", ["octopus", "squirrel"]),
+  nightshift: recipe("nightshift", ["octopus", "owl"]),
+  wallwheel: recipe("wallwheel", ["hamster", "gecko"]),
+  mailwheel: recipe("mailwheel", ["hamster", "squirrel"]),
+  clockwheel: recipe("clockwheel", ["hamster", "owl"]),
+  stickynote: recipe("stickynote", ["gecko", "squirrel"]),
+  nightglass: recipe("nightglass", ["gecko", "owl"]),
+  scheduledmail: recipe("scheduledmail", ["squirrel", "owl"]),
 };
 export const parseOfficeCard = (value: unknown): OfficeChoice | undefined => officeChoice.safeParse(value).data;

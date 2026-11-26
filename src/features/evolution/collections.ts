@@ -1,3 +1,5 @@
+import { type Locale, localePath } from "../../shared/locale";
+import { officeAnimalsFor, officeRecipesFor, officeAssetFor } from "../../domain/officeLocale";
 import { EVOLUTION_BRANCHES, EVOLUTION_SHARE_CARD, EVOLUTION_SHARE_STORY, FIRST_EVOLUTION, evolutionChoice,
   type EvolutionArm, type EvolutionChoice } from "../../domain/evolution";
 import { OFFICE_ANIMALS, OFFICE_RECIPES, OFFICE_CARD, OFFICE_STORY, OFFICE_INVITE, officeChoice, type OfficeChoice } from "../../domain/office";
@@ -24,6 +26,7 @@ export interface Preview<C extends string> {
 }
 export interface Collection<C extends string> {
   series: EvolutionSeries;
+  locale: Locale;
   path: string;
   startPath: string;
   title: string;
@@ -35,7 +38,7 @@ export interface Collection<C extends string> {
   api: CollectionApi<C, Book<C>, Preview<C>>;
 }
 export const CLASSIC: Collection<EvolutionChoice> = {
-  series: "evolution", path: "/e", startPath: "/e/start", title: "내 진화 도감",
+  series: "evolution", locale: "ko", path: "/e", startPath: "/e/start", title: "내 진화 도감",
   choices: evolutionChoice.options, root: FIRST_EVOLUTION, recipes: EVOLUTION_BRANCHES,
   hint: (choice) => choice === "frog" ? "커피 냄새가 나는 갈래예요." : "일정표만 남긴 갈래예요.",
   share: {
@@ -46,7 +49,7 @@ export const CLASSIC: Collection<EvolutionChoice> = {
   api: classicApi,
 };
 export const OFFICE: Collection<OfficeChoice> = {
-  series: "office", path: "/office", startPath: "/office/mix", title: "회사원 도감",
+  series: "office", locale: "ko", path: "/office", startPath: "/office/mix", title: "회사원 도감",
   choices: officeChoice.options, root: OFFICE_ANIMALS.snail, recipes: OFFICE_RECIPES,
   hint: (choice) => OFFICE_RECIPES[choice].hint,
   share: {
@@ -55,4 +58,18 @@ export const OFFICE: Collection<OfficeChoice> = {
     card: OFFICE_CARD, story: OFFICE_STORY,
   },
   api: officeApi,
+};
+
+export const officeCollection = (locale: Locale): Collection<OfficeChoice> => {
+  if (locale === "ko") return OFFICE;
+  const recipes = officeRecipesFor(locale);
+  return {
+    ...OFFICE, locale, path: localePath("/office", locale), startPath: localePath("/office/mix", locale),
+    title: "My collection", root: officeAnimalsFor(locale).snail, recipes, hint: (choice) => recipes[choice].hint,
+    share: {
+      title: "What's our office pairing?", message: "Which two office animals remind you of our team?",
+      question: "What would your coworker pick?", instruction: "Send this invite so they can choose two animals.",
+      card: officeAssetFor("office-invite.png", locale), story: officeAssetFor("office-story.mp4", locale),
+    },
+  };
 };

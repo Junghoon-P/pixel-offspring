@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { openLocalDatabase, type LocalDatabase } from "../scripts/localDatabase";
 import { evolutionBook } from "../src/domain/evolution";
-import { officeBook, officePreview, type OfficeBook } from "../src/domain/office";
+import { officeBook, officeChoice, officePreview, type OfficeBook } from "../src/domain/office";
 import app from "./index";
 import type { Env } from "./types";
 import { DAY } from "./types";
@@ -140,8 +140,8 @@ it("조합 없는 회사원 시작은 참여·초대를 생성하지 않고 생�
   expect(await book(host)).toEqual(original);
 });
 
-it("열 가지 조합을 홈·친구 초대에서 발견하고 각각 대표로 저장한다", async () => {
-  const choices = ["commute", "booth", "lookout", "deskpool", "switchboard", "mutecrew", "treadmill", "clockwatch", "lunchbreak", "ratrace"];
+it("28개 조합을 홈·친구 초대에서 발견하고 각각 대표로 저장한다", async () => {
+  const choices = officeChoice.options;
   const host = await session();
   const first = await startOffice(host);
   for (const choice of choices) {

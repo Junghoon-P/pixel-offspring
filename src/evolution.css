@@ -181,5 +181,5 @@
 .office-sent-card strong, .office-sent-card small { display: block; }
 .office-sent-card p { margin: 2px 0; font-size: 14px; }
 @media (min-width: 560px) {
-  .office-lineup { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .office-lineup { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

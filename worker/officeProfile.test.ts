@@ -72,7 +72,7 @@ it("입력·쓰기 한도·생성 중지·세션 만료를 처리하고 세션 �
   const paused = { ...env, CREATION_ENABLED: "false" };
   const limited = { ...env, WRITE_LIMIT: { limit: async (): Promise<{ success: boolean }> => ({ success: false }) } };
   expect((await send("POST", owner, { ...body, animal: "turtle" })).status).toBe(400);
-  expect((await send("POST", owner, { answers: [0, 1, 2, 0, 3] })).status).toBe(400);
+  expect((await send("POST", owner, { answers: [0, 1, 2, 0, 5] })).status).toBe(400);
   expect((await send("POST", owner, body, path, paused)).status).toBe(503);
   expect((await send("POST", owner, body, path, limited)).status).toBe(429);
   expect((await send("POST", owner, body)).status).toBe(200);

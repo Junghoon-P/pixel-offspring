@@ -1,7 +1,10 @@
 "use client";
+import { localizedResource } from "../office/officeErrors";
+import { officeText } from "../office/officeText";
+import type { Locale } from "../../shared/locale";
 import Link from "next/link";
 import { useEffect, type ReactElement } from "react";
-import { CLASSIC, OFFICE, type Book, type Collection } from "./collections";
+import { CLASSIC, officeCollection, type Book, type Collection } from "./collections";
 import type { OfficeChoice } from "../../domain/office";
 import { useResource } from "../../shared/useResource";
 import { EvolutionError, EvolutionPicture, Portrait, useEvolutionAction } from "./EvolutionParts";
@@ -15,6 +18,7 @@ interface ShelfProps<C extends string> {
   busy: boolean;
 }
 const BranchRow = <C extends string,>({ book, collection, choose, busy, branch }: ShelfProps<C> & { branch: C }): ReactElement => {
+  const locale = collection.locale;
   const entry = book.branches.find((item) => item.choice === branch);
   const art = collection.recipes[branch];
   if (!entry)
@@ -24,14 +28,14 @@ const BranchRow = <C extends string,>({ book, collection, choose, busy, branch }
           ?
         </span>
         <div>
-          <h3>아직 모르는 진화</h3>
+          <h3>{officeText(locale, "아직 모르는 진화")}</h3>
           <p>{collection.hint(branch)}</p>
         </div>
       </li>
     );
   const discoveries = [
-    entry.together > 0 && `함께 발견 ${entry.together}회`,
-    entry.own > 0 && `혼자 발견 ${entry.own}회`,
+    entry.together > 0 && (locale === "en" ? `Together: ${entry.together}` : `함께 발견 ${entry.together}회`),
+    entry.own > 0 && (locale === "en" ? `Solo: ${entry.own}` : `혼자 발견 ${entry.own}회`),
   ];
   return (
     <li>
@@ -44,41 +48,44 @@ const BranchRow = <C extends string,>({ book, collection, choose, busy, branch }
             className="evolution-small"
             disabled={busy}
             onClick={() => choose(branch)}
-            aria-label={collection.series === "office" ? art.name + " 대표로 선택" : art.name + "을 대표 생물로"}
+            aria-label={collection.series === "office" ? (locale === "en" ? "Feature " + art.name : art.name + " 대표로 선택") : art.name + "을 대표 생물로"}
           >
-            {collection.series === "office" ? "대표로 선택" : "대표 생물로"}
+            {collection.series === "office" ? officeText(locale, "대표로 선택") : "대표 생물로"}
           </button>
         )}
       </div>
     </li>
   );
 };
-const CollectionShelf = <C extends string,>({ book, collection, choose, busy }: ShelfProps<C>): ReactElement => (
-  <section className="evolution-shelf">
-    <h2>
-      {collection.series === "office" ? "발견한 회사원 짤" : "발견한 갈래"} <small>{book.branches.length} / {collection.choices.length}</small>
-    </h2>
-    <ul>
-      {collection.choices.filter((choice) => collection.series !== "office" || book.branches.some((item) => item.choice === choice)).map((branch) => (
-        <BranchRow key={branch} branch={branch} book={book} collection={collection} busy={busy} choose={choose} />
-      ))}
-    </ul>
-    {collection.series === "office" && book.branches.length < collection.choices.length && (
-      <details className="codex-hints"><summary>남은 조합 힌트 {collection.choices.length - book.branches.length}개</summary>
-        <ul>{collection.choices.filter((choice) => !book.branches.some((item) => item.choice === choice)).map((choice) => <li key={choice}>{collection.hint(choice)}</li>)}</ul>
-      </details>
-    )}
-    {collection.series === "office" && <Link className="button secondary" href={collection.startPath}>조합실에서 다른 짤 만들기</Link>}
-    {book.featured !== "root" && (
-      <div className="evolution-original">
-        <EvolutionPicture src={collection.root.image} name={collection.root.name} size={76} />
-        <button className="secondary" disabled={busy} onClick={() => choose("root")}>
-          {collection.series === "office" ? collection.root.name + " 대표로 선택" : collection.root.name + "을 대표 생물로"}
-        </button>
-      </div>
-    )}
-  </section>
-);
+const CollectionShelf = <C extends string,>({ book, collection, choose, busy }: ShelfProps<C>): ReactElement => {
+  const locale = collection.locale;
+  return (
+    <section className="evolution-shelf">
+      <h2>
+        {collection.series === "office" ? officeText(locale, "발견한 회사원 짤") : "발견한 갈래"} <small>{book.branches.length} / {collection.choices.length}</small>
+      </h2>
+      <ul>
+        {collection.choices.filter((choice) => collection.series !== "office" || book.branches.some((item) => item.choice === choice)).map((branch) => (
+          <BranchRow key={branch} branch={branch} book={book} collection={collection} busy={busy} choose={choose} />
+        ))}
+      </ul>
+      {collection.series === "office" && book.branches.length < collection.choices.length && (
+        <details className="codex-hints"><summary>{locale === "en" ? `Hints for remaining pairs (${collection.choices.length - book.branches.length})` : `남은 조합 힌트 ${collection.choices.length - book.branches.length}개`}</summary>
+          <ul>{collection.choices.filter((choice) => !book.branches.some((item) => item.choice === choice)).map((choice) => <li key={choice}>{collection.hint(choice)}</li>)}</ul>
+        </details>
+      )}
+      {collection.series === "office" && <Link className="button secondary" href={collection.startPath}>{officeText(locale, "조합실에서 다른 짤 만들기")}</Link>}
+      {book.featured !== "root" && (
+        <div className="evolution-original">
+          <EvolutionPicture src={collection.root.image} name={collection.root.name} size={76} />
+          <button className="secondary" disabled={busy} onClick={() => choose("root")}>
+            {collection.series === "office" ? (locale === "en" ? "Feature " + collection.root.name : collection.root.name + " 대표로 선택") : collection.root.name + "을 대표 생물로"}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+};
 const useRefreshBook = (reload: () => void): void => {
   useEffect(() => {
     const refresh = (): void => {
@@ -93,8 +100,9 @@ const useRefreshBook = (reload: () => void): void => {
   }, [reload]);
 };
 const Codex = <C extends string,>({ collection, card }: { collection: Collection<C>; card?: C }): ReactElement => {
-  const resource = useResource(collection.api.fetchBook, collection.series + "-book");
-  const action = useEvolutionAction();
+  const locale = collection.locale;
+  const resource = useResource(() => localizedResource(collection.api.fetchBook, locale), locale + collection.series + "-book");
+  const action = useEvolutionAction(locale);
   const book = resource.data;
   useRefreshBook(resource.reload);
   useEvolutionVisit("book", book?.inviteId, collection.series);
@@ -104,15 +112,15 @@ const Codex = <C extends string,>({ collection, card }: { collection: Collection
       resource.reload();
     });
   };
-  if (resource.error) return <EvolutionError message={resource.error} retry={resource.reload} />;
-  if (book === undefined) return <p role="status">도감을 펴는 중…</p>;
+  if (resource.error) return <EvolutionError locale={locale} message={resource.error} retry={resource.reload} />;
+  if (book === undefined) return <p role="status">{officeText(locale, "도감을 펴는 중…")}</p>;
   if (!book)
     return (
       <section>
         <h1>{collection.title}</h1>
-        <p>{collection.series === "office" ? "사원 둘을 조합하면 첫 번째 짤이 여기에 담겨요." : "아직 발견한 생물이 없어요."}</p>
+        <p>{collection.series === "office" ? officeText(locale, "사원 둘을 조합하면 첫 번째 짤이 여기에 담겨요.") : "아직 발견한 생물이 없어요."}</p>
         <Link href={collection.startPath} className="button">
-          {collection.series === "office" ? "첫 회사원 조합하기" : "첫 생물 조합하기"}
+          {collection.series === "office" ? officeText(locale, "첫 회사원 조합하기") : "첫 생물 조합하기"}
         </Link>
       </section>
     );
@@ -120,22 +128,22 @@ const Codex = <C extends string,>({ collection, card }: { collection: Collection
   return (
     <div className="evolution-page">
       <h1>{collection.title}</h1>
-      <Portrait art={book.featured === "root" ? collection.root : collection.recipes[book.featured]} caption={collection.series === "office" ? "도감 대표 캐릭터" : "내 대표 생물"} />
+      <Portrait locale={locale} art={book.featured === "root" ? collection.root : collection.recipes[book.featured]} caption={collection.series === "office" ? officeText(locale, "도감 대표 캐릭터") : "내 대표 생물"} />
       {book.inviteExpiresAt > Date.now() ? (
         <EvolutionShare inviteId={book.inviteId} collection={collection} cardChoice={shared === "root" ? undefined : shared} />
       ) : (
         <section id="invite">
-          <p>지난 초대가 만료됐어요.</p>
+          <p>{officeText(locale, "지난 초대가 만료됐어요.")}</p>
           <button disabled={action.busy} onClick={() => change(collection.api.renew)}>
-            초대 링크 새로 만들기
+            {officeText(locale, "초대 링크 새로 만들기")}
           </button>
         </section>
       )}
       {action.error && <p role="alert">{action.error}</p>}
       <CollectionShelf collection={collection} book={book} busy={action.busy} choose={(key) => change(() => collection.api.feature(key))} />
-      <p className="muted">이 브라우저에서 다시 열면 친구와 발견한 갈래를 볼 수 있어요.</p>
+      <p className="muted">{officeText(locale, "이 브라우저에서 다시 열면 친구와 발견한 갈래를 볼 수 있어요.")}</p>
     </div>
   );
 };
 export const EvolutionCodex = (): ReactElement => <Codex collection={CLASSIC} />;
-export const OfficeCodex = ({ card }: { card?: OfficeChoice }): ReactElement => <Codex collection={OFFICE} card={card} />;
+export const OfficeCodex = ({ card, locale = "ko" }: { card?: OfficeChoice; locale?: Locale }): ReactElement => <Codex collection={officeCollection(locale)} card={card} />;

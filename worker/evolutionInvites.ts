@@ -33,14 +33,14 @@ const readInvite = async (env: SeriesEnv, id: string, viewer?: string): Promise<
     return fail(410, "GONE", "이 초대의 보관 기간이 끝났어요.");
   return row;
 };
-const preview = (row: InviteRow, viewer?: string): EvolutionPreview | OfficePreview => ({
+const preview = (env: SeriesEnv, row: InviteRow, viewer?: string): EvolutionPreview | OfficePreview => env.series.preview.parse({
   arm: row.arm,
   owner: row.owner_id === viewer,
   choice: row.choice,
   expiresAt: row.invite_expires_at,
 });
 export const previewEvolution = async (env: SeriesEnv, id: string, viewer?: string): Promise<Response> =>
-  json(preview(await readInvite(env, id, viewer), viewer));
+  json(preview(env, await readInvite(env, id, viewer), viewer));
 const activeSender = (env: SeriesEnv): string => `FROM ${env.series.schema}.evolution_players p JOIN sessions s ON s.id=p.owner_id
   JOIN sessions g ON g.id=$2 WHERE p.invite_id=$1 AND p.owner_id<>g.id AND
   LEAST(s.expires_at,g.expires_at,p.invite_expires_at)>$3`;
@@ -72,7 +72,7 @@ export const openEvolution = async (env: SeriesEnv, session: Session, id: string
     await arrivalStatement(env, id, session.id, Date.now()).run();
   }
   await recordVisit(env, session);
-  return json(preview(row, session.id));
+  return json(preview(env, row, session.id));
 };
 const writeChoice = async (
   env: SeriesEnv,
@@ -107,5 +107,5 @@ export const chooseEvolution = async (req: Request, env: SeriesEnv, session: Ses
   }
   const final = initial.choice ? initial : await readInvite(env, id, session.id);
   if (final.choice !== choice) return fail(409, "CHOSEN", "이미 고른 진화가 있어요. 다시 열어 확인해 주세요.");
-  return json(preview(final, session.id));
+  return json(preview(env, final, session.id));
 };

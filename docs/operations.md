@@ -32,7 +32,7 @@ Neon 연결 문자열을 로컬 `.env.local`의 DATABASE_URL로 저장한 뒤 �
 pnpm db:migrate
 ```
 
-`0001_postgres.sql`, `0002_evolution.sql`, `0003_office.sql`, `0004_office_recipes.sql`, `0005_office_profiles.sql`을 순서대로 한 트랜잭션에서 적용합니다. `0003_office`는 같은 익명 세션에 연결되는 회사원 도감과 초대를 `office` 스키마에 생성합니다. `0004_office_recipes`는 회사원 대표·선택·발견 테이블에서 허용하는 조합을 10개로 늘립니다. `0005_office_profiles`는 소유 세션당 사원증 한 건을 저장하는 `office.profiles`를 추가합니다. 실행 중 잠금과 버전별 체크섬을 검사합니다. 빌드와 마이그레이션은 독립적입니다.
+`0001_postgres.sql`, `0002_evolution.sql`, `0003_office.sql`, `0004_office_recipes.sql`, `0005_office_profiles.sql`, `0006_office_roster.sql`을 순서대로 한 트랜잭션에서 적용합니다. `0003_office`는 같은 익명 세션에 연결되는 회사원 도감과 초대를 `office` 스키마에 생성합니다. `0004_office_recipes`는 회사원 대표·선택·발견 테이블에서 허용하는 조합을 10개로 늘립니다. `0005_office_profiles`는 소유 세션당 사원증 한 건을 저장하는 `office.profiles`를 추가합니다. `0006_office_roster`는 8개 동물, 28개 조합, 문항당 5개 보기를 허용합니다. 기발급 사원증과 초대 기록을 유지합니다. 실행 중 잠금과 버전별 체크섬을 검사합니다. 빌드와 마이그레이션은 독립적입니다.
 
 ### 회사원 버전의 Preview 확인
 
@@ -41,6 +41,10 @@ pnpm db:migrate
 3. 로그인하지 않은 브라우저에서 Preview와 카드 이미지를 열 수 있는지 확인합니다. 홈의 공유 미리보기에는 사원증 이미지, 초대에는 보낸 조합 이미지가 표시되어야 합니다. 실제 카카오톡과 인스타그램 DM에서 전달·수신·응답을 확인할 때는 초대를 만든 브라우저와 받는 브라우저를 구분합니다. [카카오의 스크랩 확인 방법](https://devtalk.kakao.com/t/scrap-url/116202)
 
 기존 D1 스키마는 `docs/reference/legacy-d1-schema.sql`에 보관했습니다. 기존 `.wrangler` 데이터는 삭제하지 않았고 PostgreSQL로 자동 이전하지도 않았습니다. 보존해야 할 원격 D1 데이터가 있다면 별도 이전·대조 후 전환해야 합니다.
+
+## 한영판과 검색 공개 범위
+
+한국어와 영어의 홈, 조합실, 공개 도감과 캐릭터·조합 상세가 각 언어의 정규 URL 및 상대 언어 링크를 제공합니다. `/sitemap.xml`에는 이 공개 URL 78개만 포함합니다. 개인 사원증·내 도감·초대·기존 결과와 Preview는 색인 대상에서 제외합니다. 공개 도감 열람은 개인 발견 기록을 만들지 않습니다. 실배포 후 Search Console에서 운영 사이트맵과 대표 한·영 URL의 색인 상태를 확인할 수 있습니다.
 
 ## 로컬 실행·검증
 

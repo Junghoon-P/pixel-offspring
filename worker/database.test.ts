@@ -81,13 +81,14 @@ it("마이그레이션 재실행은 데이터를 보존하고 적용된 파일 �
     const recipes = readFileSync("migrations/0004_office_recipes.sql", "utf8");
     await apply(migrationStatements(recipes, "0004_office_recipes"));
     await migrationDb.query("UPDATE office.evolution_players SET featured='ratrace' WHERE owner_id='preserved'");
-    await apply(await loadMigrations());
+    await apply(migrationStatements(readFileSync("migrations/0005_office_profiles.sql", "utf8"), "0005_office_profiles"));
     await migrationDb.query("INSERT INTO office.profiles VALUES('preserved','turtle',ARRAY[0,1,2,1,0])");
+    await apply(await loadMigrations());
     await apply(await loadMigrations());
     expect((await migrationDb.query("SELECT animal,answers FROM office.profiles")).rows).toEqual([
       { animal: "turtle", answers: [0,1,2,1,0] },
     ]);
-    await expect(migrationDb.query("UPDATE office.profiles SET answers=ARRAY[0,1,2,2,3]")).rejects.toMatchObject({ code: "23514" });
+    await expect(migrationDb.query("UPDATE office.profiles SET answers=ARRAY[0,1,2,2,5]")).rejects.toMatchObject({ code: "23514" });
     await expect(migrationDb.query("UPDATE office.profiles SET answers=ARRAY[0,1,2,2,NULL]")).rejects.toMatchObject({ code: "23514" });
     await expect(migrationDb.query("UPDATE office.profiles SET animal='other'")).rejects.toMatchObject({ code: "23514" });
     expect((await migrationDb.query("SELECT invite_id,featured FROM office.evolution_players ORDER BY owner_id")).rows).toEqual([
@@ -97,7 +98,7 @@ it("마이그레이션 재실행은 데이터를 보존하고 적용된 파일 �
     expect((await migrationDb.query("SELECT choice,own,together FROM office.evolution_discoveries")).rows).toEqual([{ choice: "booth", own: 1, together: 0 }]);
     expect((await migrationDb.query("SELECT invite_id FROM evolution_players")).rows).toEqual([{ invite_id: "kept-link" }]);
     expect((await migrationDb.query("SELECT id FROM schema_migrations ORDER BY id")).rows).toEqual([
-      { id: "0001_postgres" }, { id: "0002_evolution" }, { id: "0003_office" }, { id: "0004_office_recipes" }, { id: "0005_office_profiles" },
+      { id: "0001_postgres" }, { id: "0002_evolution" }, { id: "0003_office" }, { id: "0004_office_recipes" }, { id: "0005_office_profiles" }, { id: "0006_office_roster" },
     ]);
     expect((await migrationDb.query("SELECT id FROM sessions ORDER BY id")).rows).toEqual([
       { id: "guest" }, { id: "preserved" },

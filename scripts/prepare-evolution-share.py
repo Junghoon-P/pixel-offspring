@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import subprocess
+from functools import lru_cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw, ImageFont
@@ -11,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1] / "public/creatures"
 DEST = ROOT / "evolution/mouse"
 INK, PAPER = "#181818", "#ffffff"
 
+@lru_cache(maxsize=96)
 def font(size):
     candidates = [os.environ.get("PIXEL_KOREAN_FONT"), "/System/Library/Fonts/AppleSDGothicNeo.ttc",
                   "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"]
@@ -75,93 +77,140 @@ def make_story(frame_for=story_frame, output=DEST/"evolution-story.mp4"):
 OFFICE = ROOT / "evolution/office"
 
 
-def office_text(draw, words, y, size, max_width, x=540, anchor="mm"):
-    lines = [""]
-    for word in words.split():
-        candidate = (lines[-1] + " " + word).strip()
-        if lines[-1] and draw.textlength(candidate, font=font(size)) > max_width:
-            lines.append(word)
-        else:
-            lines[-1] = candidate
-    for index, line in enumerate(lines):
-        label(draw, (x, y + index * (size + 12)), line, size, anchor)
+TITLES = {
+    "ko": {"badge": "동물회사 사원증", "survey": "동물회사 사원증 발급실", "intro": ("회사에서 나는", "어떤 동물일까?"),
+           "quiz": "회사 상황 다섯 개로 만나는 내 사원증", "at_desk": "혹시 지금 자리세요?", "team": "우리 팀에서 둘을 합치면?",
+           "sent": "동료가 보낸 짤", "reply": "너라면 어떤 조합이야?", "pick": "우리 팀을 닮은 두 사원을 골라줘."},
+    "en": {"badge": "Employee ID", "survey": "Employee ID desk", "intro": ("What's your", "office animal?"),
+           "quiz": "Five questions for your employee ID", "at_desk": "At your desk?", "team": "Which two are on your team?",
+           "sent": "From your coworker", "reply": "Which two would you pick?", "pick": "Pick two from your team."},
+}
 
 
-def make_survey_media():
-    copy = json.loads((ROOT.parents[1] / "src/domain/officeCopy.json").read_text())
-    yellow, green = "#ffda45", "#e4e8da"
-    for animal in ("snail", "meerkat", "turtle", "octopus", "hamster"):
-        card = Image.new("RGB", (900, 1100), green)
-        draw = ImageDraw.Draw(card)
-        draw.rounded_rectangle((62, 62, 838, 1038), radius=32, fill=PAPER, outline=INK, width=5)
-        draw.rectangle((68, 110, 832, 195), fill=yellow)
-        label(draw, (102, 132), "동물회사 사원증", 40)
-        draw.rounded_rectangle((700, 146, 790, 166), radius=10, fill=PAPER, outline=INK, width=3)
-        sprite(card, animal, (115, 230, 670, 475), OFFICE)
-        draw.line((110, 744, 790, 744), fill=INK, width=3)
-        label(draw, (450, 830), copy[animal]["name"], 70, "mm")
-        office_text(draw, copy[animal]["line"], 940, 39, 685, 450)
-        card.save(OFFICE / f"{animal}-badge.png", optimize=True)
+def office_catalog(locale):
+    filename = "officeCopy.json" if locale == "ko" else "officeCopy.en.json"
+    return json.loads((ROOT.parents[1] / "src/domain" / filename).read_text())
+
+
+def output_for(locale):
+    return OFFICE if locale == "ko" else OFFICE / locale
+
+
+def office_text(draw, words, y, size, max_width, x=540, anchor="mm", *, bottom):
+    """Keep the established baselines, then shrink only when wrapped lines exceed their box."""
+    left = x - max_width / 2 if anchor == "mm" else x
+    for point in range(size, 19, -1):
+        face = font(point)
+        lines = [""]
+        for word in words.split():
+            candidate = (lines[-1] + " " + word).strip()
+            if lines[-1] and draw.textlength(candidate, font=face) > max_width:
+                lines.append(word)
+            else:
+                lines[-1] = candidate
+        placed = [(line, (x, y + index * (point + 12))) for index, line in enumerate(lines)]
+        boxes = [draw.textbbox(xy, line, font=face, anchor=anchor) for line, xy in placed]
+        if any(box[0] < left - 2 or box[2] > left + max_width + 2 or box[3] > bottom for box in boxes):
+            continue
+        for line, xy in placed:
+            draw.text(xy, line, font=face, fill=INK, anchor=anchor)
+        return
+    raise ValueError(f"Text does not fit shared card: {words}")
+
+
+def make_badge(animal, copy, labels, dest):
+    card = Image.new("RGB", (900, 1100), "#e4e8da")
+    draw = ImageDraw.Draw(card)
+    draw.rounded_rectangle((62, 62, 838, 1038), radius=32, fill=PAPER, outline=INK, width=5)
+    draw.rectangle((68, 110, 832, 195), fill="#ffda45")
+    label(draw, (102, 132), labels["badge"], 40)
+    draw.rounded_rectangle((700, 146, 790, 166), radius=10, fill=PAPER, outline=INK, width=3)
+    sprite(card, animal, (115, 230, 670, 475), OFFICE)
+    draw.line((110, 744, 790, 744), fill=INK, width=3)
+    office_text(draw, copy["name"], 830, 70, 700, 450, bottom=890)
+    office_text(draw, copy["line"], 940, 39, 685, 450, bottom=1017)
+    card.save(dest / f"{animal}-badge.png", optimize=True)
+
+
+def make_survey_preview(labels, dest):
     preview = Image.new("RGB", (1200, 630), "#fffefa")
     draw = ImageDraw.Draw(preview)
-    draw.rectangle((668, 0, 1200, 630), fill=green)
-    with Image.open(OFFICE / "snail-badge.png") as badge:
+    draw.rectangle((668, 0, 1200, 630), fill="#e4e8da")
+    with Image.open(dest / "snail-badge.png") as badge:
         badge.thumbnail((438, 555), Image.Resampling.LANCZOS)
         preview.paste(badge, (716, (630 - badge.height) // 2))
-    draw.rectangle((55, 76, 86, 88), fill=yellow, outline=INK, width=2)
-    label(draw, (103, 60), "동물회사 사원증 발급실", 31)
-    label(draw, (50, 183), "회사에서 나는", 77)
-    label(draw, (50, 276), "어떤 동물일까?", 77)
-    label(draw, (56, 489), "회사 상황 다섯 개로 만나는 내 사원증", 33)
-    preview.save(OFFICE / "office-survey.png", optimize=True)
+    draw.rectangle((55, 76, 86, 88), fill="#ffda45", outline=INK, width=2)
+    label(draw, (103, 60), labels["survey"], 31)
+    for y, line in zip((183, 276), labels["intro"]):
+        office_text(draw, line, y, 77, 590, 50, "la", bottom=y + 98)
+    office_text(draw, labels["quiz"], 489, 33, 586, 56, "la", bottom=575)
+    preview.save(dest / "office-survey.png", optimize=True)
 
 
-def make_office_media():
-    make_survey_media()
-    copy_file = ROOT.parents[1] / "src/domain/officeCopy.json"
-    copy = json.loads(copy_file.read_text())
+def make_invite_preview(snail, labels, dest):
     card = Image.new("RGB", (1200, 630), PAPER)
     draw = ImageDraw.Draw(card)
     sprite(card, "snail", (600, 64, 555, 495), OFFICE)
-    label(draw, (62, 90), "달팽이 사원", 33)
-    label(draw, (62, 190), "혹시 지금 자리세요?", 57)
-    label(draw, (62, 294), copy["snail"]["line"], 40)
+    label(draw, (62, 90), snail["name"], 33)
+    office_text(draw, labels["at_desk"], 190, 57, 525, 62, "la", bottom=278)
+    office_text(draw, snail["line"], 294, 40, 522, 62, "la", bottom=422)
     draw.line((62, 442, 550, 442), fill=INK, width=2)
-    label(draw, (62, 481), "우리 팀에서 둘을 합치면?", 32)
-    card.save(OFFICE / "office-invite.png", optimize=True)
-    animals = ("snail", "meerkat", "turtle", "octopus", "hamster")
-    for key in (item for item in copy if item not in animals):
-        result = Image.new("RGB", (1080, 1080), PAPER)
-        draw = ImageDraw.Draw(result)
-        label(draw, (540, 115), copy[key]["name"], 68, "mm")
-        sprite(result, key, (65, 182, 950, 610), OFFICE)
-        office_text(draw, copy[key]["line"], 875, 48, 930)
-        result.save(OFFICE / f"{key}-card.png", optimize=True)
-        preview = Image.new("RGB", (1200, 630), PAPER)
-        draw = ImageDraw.Draw(preview)
-        label(draw, (56, 80), "동료가 보낸 짤", 31)
-        office_text(draw, copy[key]["name"], 173, 53, 540, 56, "la")
-        office_text(draw, copy[key]["line"], 310, 38, 528, 56, "la")
-        label(draw, (56, 515), "너라면 어떤 조합이야?", 31)
-        sprite(preview, key, (605, 50, 548, 530), OFFICE)
-        preview.save(OFFICE / f"{key}-preview.png", optimize=True)
+    office_text(draw, labels["team"], 481, 32, 510, 62, "la", bottom=600)
+    card.save(dest / "office-invite.png", optimize=True)
 
-    def office_frame(index):
-        image = Image.new("RGB", (720, 1280), PAPER)
-        draw = ImageDraw.Draw(image)
-        prompt = ("혹시 지금 자리세요?", "넵. 자리째 이동 중입니다.", "우리 팀에서 둘을 합치면?")
-        label(draw, (360, 234), prompt[index], 47, "mm")
-        if index < 2:
-            sprite(image, "snail", (65, 304, 590, 590), OFFICE)
-            label(draw, (360, 984), "달팽이 사원", 35, "mm")
-        else:
-            for key, x, y in zip(animals, (38, 263, 488, 150, 375), (325, 325, 325, 630, 630)):
-                sprite(image, key, (x, y, 194, 195), OFFICE)
-                label(draw, (x + 97, y + 219), copy[key]["name"], 28, "mm")
-            label(draw, (360, 1004), "우리 팀을 닮은 두 사원을 골라줘.", 36, "mm")
+
+def make_result_cards(key, copy, labels, dest):
+    result = Image.new("RGB", (1080, 1080), PAPER)
+    draw = ImageDraw.Draw(result)
+    office_text(draw, copy["name"], 115, 68, 964, bottom=162)
+    sprite(result, key, (65, 182, 950, 610), OFFICE)
+    office_text(draw, copy["line"], 875, 48, 930, bottom=1040)
+    result.save(dest / f"{key}-card.png", optimize=True)
+    preview = Image.new("RGB", (1200, 630), PAPER)
+    draw = ImageDraw.Draw(preview)
+    label(draw, (56, 80), labels["sent"], 31)
+    office_text(draw, copy["name"], 173, 53, 540, 56, "la", bottom=298)
+    office_text(draw, copy["line"], 310, 38, 528, 56, "la", bottom=495)
+    label(draw, (56, 515), labels["reply"], 31)
+    sprite(preview, key, (605, 50, 548, 530), OFFICE)
+    preview.save(dest / f"{key}-preview.png", optimize=True)
+
+
+def office_story_frame(index, animals, copy, labels):
+    image = Image.new("RGB", (720, 1280), PAPER)
+    draw = ImageDraw.Draw(image)
+    if index == 0:
+        office_text(draw, labels["at_desk"], 195, 49, 618, 360, bottom=275)
+        sprite(image, "snail", (65, 320, 590, 550), OFFICE)
+        office_text(draw, copy["snail"]["name"], 923, 36, 610, 360, bottom=964)
+        office_text(draw, copy["snail"]["line"], 1010, 37, 602, 360, bottom=1140)
         return image
+    office_text(draw, labels["team"], 186, 46, 630, 360, bottom=270)
+    for i, animal in enumerate(animals[(index-1)*4:index*4]):
+        x, y = 56 + (i % 2) * 320, 300 + (i // 2) * 337
+        sprite(image, animal, (x, y, 286, 242), OFFICE)
+        office_text(draw, copy[animal]["name"], y+277, 31, 296, x+143, bottom=y+326)
+    office_text(draw, labels["pick"], 1090, 36, 620, 360, bottom=1195)
+    return image
 
-    make_story(office_frame, OFFICE / "office-story.mp4")
+
+def make_office_media(survey_only=False):
+    for locale, labels in TITLES.items():
+        copy = office_catalog(locale)
+        animals = [key for key, item in copy.items() if "hint" not in item]
+        assert len(animals) == 8 and len(copy) == 36
+        dest = output_for(locale)
+        dest.mkdir(exist_ok=True)
+        for animal in animals:
+            make_badge(animal, copy[animal], labels, dest)
+        make_survey_preview(labels, dest)
+        if survey_only:
+            continue
+        make_invite_preview(copy["snail"], labels, dest)
+        for key, item in copy.items():
+            if key not in animals:
+                make_result_cards(key, item, labels, dest)
+        make_story(lambda i: office_story_frame(i, animals, copy, labels), dest / "office-story.mp4")
 
 
 if __name__=="__main__":
@@ -169,10 +218,8 @@ if __name__=="__main__":
     parser.add_argument("--office", action="store_true")
     parser.add_argument("--survey", action="store_true")
     args = parser.parse_args()
-    if args.survey:
-        make_survey_media()
-    elif args.office:
-        make_office_media()
+    if args.survey or args.office:
+        make_office_media(survey_only=args.survey)
     else:
         make_card()
         make_story()

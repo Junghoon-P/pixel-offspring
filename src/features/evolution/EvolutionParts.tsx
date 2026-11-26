@@ -1,5 +1,8 @@
+import { officeText } from "../office/officeText";
+import { type Locale, localePath } from "../../shared/locale";
 import Image from "next/image";
 import Link from "next/link";
+import { officeErrorMessage } from "../office/officeErrors";
 import { useRef, useState, type ReactElement } from "react";
 import type { PortraitArt } from "./collections";
 
@@ -24,10 +27,11 @@ export const EvolutionPicture = ({
 );
 export const Portrait = ({
   art,
-  caption,
+  caption, locale = "ko",
 }: {
   art: PortraitArt;
   caption: string;
+  locale?: Locale;
 }): ReactElement => {
   return (
     <div className="evolution-portrait">
@@ -37,17 +41,17 @@ export const Portrait = ({
       <p className="evolution-caption">{caption}</p>
       <h2>{art.name}</h2>
       <p>{art.line}</p>
-      {art.card && <a href={art.card} download>{art.name} 짤 저장</a>}
+      {art.card && <a href={art.card} download>{locale === "en" ? "Download " + art.name + " card" : art.name + " 짤 저장"}</a>}
     </div>
   );
 };
-export const EvolutionError = ({ message, retry }: { message: string; retry: () => void }): ReactElement => (
+export const EvolutionError = ({ message, retry, locale = "ko" }: { message: string; retry: () => void; locale?: Locale }): ReactElement => (
   <section>
-    <h1>다시 확인해 주세요</h1>
+    <h1>{officeText(locale, "다시 확인해 주세요")}</h1>
     <p role="alert">{message}</p>
     <div className="actions">
-      <button onClick={retry}>다시 시도</button>
-      <Link href="/">처음으로</Link>
+      <button onClick={retry}>{officeText(locale, "다시 시도")}</button>
+      <Link href={localePath("/", locale)}>{officeText(locale, "처음으로")}</Link>
     </div>
   </section>
 );
@@ -56,7 +60,7 @@ interface EvolutionAction {
   error: string;
   run: (action: () => Promise<void>) => Promise<void>;
 }
-export const useEvolutionAction = (): EvolutionAction => {
+export const useEvolutionAction = (locale: Locale = "ko"): EvolutionAction => {
   const lock = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -68,7 +72,7 @@ export const useEvolutionAction = (): EvolutionAction => {
     try {
       await action();
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "다시 시도해 주세요.");
+      setError(officeErrorMessage(reason, locale));
     } finally {
       lock.current = false;
       setBusy(false);

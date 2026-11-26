@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-const MIGRATION_IDS = ["0001_postgres", "0002_evolution", "0003_office", "0004_office_recipes", "0005_office_profiles"] as const;
+const MIGRATION_IDS = ["0001_postgres", "0002_evolution", "0003_office", "0004_office_recipes", "0005_office_profiles", "0006_office_roster"] as const;
 type MigrationId = (typeof MIGRATION_IDS)[number];
 export const migrationStatements = (source: string, id: MigrationId = "0001_postgres"): string[] => {
   const digest = createHash("sha256").update(source).digest("hex");

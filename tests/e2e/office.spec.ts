@@ -86,7 +86,7 @@ test("문어와 햄스터의 짤을 받은 동료가 같은 조합으로 답하�
   try {
     const [owner, friend] = await Promise.all([host.newPage(), guest.newPage()]);
     await owner.goto("/office/mix");
-    await expect(owner.getByRole("checkbox")).toHaveCount(5);
+    await expect(owner.getByRole("checkbox")).toHaveCount(8);
     await check(owner, "달팽이").uncheck();
     await check(owner, "문어").check();
     await check(owner, "햄스터").check();

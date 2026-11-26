@@ -70,8 +70,9 @@ with (mouse / 'evolution-story.mp4').open('rb') as video:
 print('7 mouse-drawn portraits, chat preview and story video passed; previous pilot assets preserved.')
 
 office = pilot / 'office'
-office_animals = {'snail', 'meerkat', 'turtle', 'octopus', 'hamster'}
 office_catalog = json.loads((root / 'src/domain/officeCopy.json').read_text())
+office_animals = {key for key, item in office_catalog.items() if 'hint' not in item}
+assert len(office_animals) == 8 and len(office_catalog) == 36
 office_recipes = set(office_catalog) - office_animals
 assert len(office_recipes) == len(office_animals) * (len(office_animals) - 1) // 2
 for name in office_catalog:
@@ -87,14 +88,26 @@ for name in office_catalog:
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     assert digest not in hashes, name
     hashes.add(digest)
-for name in office_animals:
-    with Image.open(office / f'{name}-badge.png') as badge:
-        assert badge.format == 'PNG' and badge.size == (900, 1100), name
-office_cards = {'office-invite', 'office-survey'} | {f'{key}-{kind}' for key in office_recipes for kind in ('card', 'preview')}
-for name in office_cards:
-    with Image.open(office / f'{name}.png') as card:
-        size = (1080, 1080) if name.endswith('-card') else (1200, 630)
-        assert card.format == 'PNG' and card.size == size, name
-with (office / 'office-story.mp4').open('rb') as story:
-    assert story.read(12)[4:8] == b'ftyp'
-print(f'{len(office_catalog)} office portraits, {len(office_recipes)} reaction cards and matching link previews, 5 employee badges, survey preview, chat invite and story passed.')
+english_catalog = json.loads((root / 'src/domain/officeCopy.en.json').read_text())
+assert english_catalog.keys() == office_catalog.keys(), 'Office language catalogs differ'
+shapes = {'office-survey': (1200, 630), 'office-invite': (1200, 630)}
+shapes.update({f'{key}-badge': (900, 1100) for key in office_animals})
+shapes.update({f'{key}-card': (1080, 1080) for key in office_recipes})
+shapes.update({f'{key}-preview': (1200, 630) for key in office_recipes})
+for dest in (office, office / 'en'):
+    assert {p.stem for p in dest.glob('*.png')} == shapes.keys(), f'Missing or unexpected office PNG: {dest}'
+    for key, expected_size in shapes.items():
+        path = dest / f'{key}.png'
+        with Image.open(path) as picture:
+            assert picture.format == 'PNG' and picture.size == expected_size, path
+            picture.verify()
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert digest not in hashes, f'Duplicate card or missing translation: {path}'
+        hashes.add(digest)
+    story = dest / 'office-story.mp4'
+    encoded = story.read_bytes()
+    assert encoded[4:8] == b'ftyp', story
+    digest = hashlib.sha256(encoded).hexdigest()
+    assert digest not in hashes, f'Duplicate story language: {story}'
+    hashes.add(digest)
+print('36 office portraits; Korean and English each passed 8 employee badges, 28 reaction cards, 28 link previews, survey and invite previews, and story.')

@@ -1,4 +1,7 @@
 "use client";
+import { questionsFor } from "./officeQuestions";
+import { officeText } from "./officeText";
+import type { Locale } from "../../shared/locale";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -11,7 +14,7 @@ import { useEvolutionAction } from "../evolution/EvolutionParts";
 
 const draftSchema = z.strictObject({
   step: z.number().int().min(0).max(OFFICE_QUESTIONS.length - 1),
-  answers: z.array(z.number().int().min(0).max(2)).max(OFFICE_QUESTIONS.length),
+  answers: z.array(z.number().int().min(0).max(4)).max(OFFICE_QUESTIONS.length),
 });
 interface Draft extends z.infer<typeof draftSchema> {}
 const emptyDraft = (): Draft => ({ step: 0, answers: [] });
@@ -22,10 +25,11 @@ const loadDraft = (): Draft => {
   } catch { /* 손상된 초안은 새 응답으로 대체한다. */ }
   return emptyDraft();
 };
-const SurveyQuestion = ({ draft, busy, select }: {
+const SurveyQuestion = ({ draft, busy, select, locale }: {
+  locale: Locale;
   draft: Draft; busy: boolean; select: (value: number) => void;
 }): ReactElement => {
-  const question = OFFICE_QUESTIONS[draft.step];
+  const question = questionsFor(locale)[draft.step];
   const heading = useRef<HTMLLegendElement>(null);
   const previous = useRef(draft.step);
   useEffect(() => {
@@ -44,13 +48,12 @@ const SurveyQuestion = ({ draft, busy, select }: {
     </fieldset>
   );
 };
-export const OfficeQuiz = ({ journey }: { journey: Journey }): ReactElement => {
-  const [draft, setDraft] = useState<Draft>();
+export const OfficeQuiz = ({ journey, locale = "ko" }: { journey: Journey; locale?: Locale }): ReactElement => {
+  const [draft, setDraft] = useState<Draft>(emptyDraft);
   const router = useRouter();
-  const action = useEvolutionAction();
+  const action = useEvolutionAction(locale);
   useEffect(() => { setDraft(loadDraft()); }, []);
   const update = (value: Draft): void => { writeSessionValue(OFFICE_DRAFT_KEY, JSON.stringify(value)); setDraft(value); };
-  if (!draft) return <p role="status">응답지를 펼치고 있어요…</p>;
   const last = draft.step === OFFICE_QUESTIONS.length - 1;
   const select = (value: number): void => {
     const answers = [...draft.answers.slice(0, draft.step), value, ...draft.answers.slice(draft.step + 1)];
@@ -61,27 +64,27 @@ export const OfficeQuiz = ({ journey }: { journey: Journey }): ReactElement => {
     void action.run(async () => {
       await saveOfficeProfile(draft.answers);
       removeSessionValue(OFFICE_DRAFT_KEY);
-      router.push(journeyPath("/me", journey));
+      router.push(journeyPath("/me", journey, locale));
     });
   };
   return (
     <section className="survey-page">
-      <p className="section-kicker">동물회사 · 사원증 발급</p>
-      <h1>나의 회사 생활</h1>
-      <p>회사에서 내가 할 법한 행동을 하나씩 골라 주세요.</p>
+      <p className="section-kicker">{officeText(locale, "동물회사 · 사원증 발급")}</p>
+      <h1>{officeText(locale, "나의 회사 생활")}</h1>
+      <p>{officeText(locale, "회사에서 내가 할 법한 행동을 하나씩 골라 주세요.")}</p>
       <div className="survey-sheet">
-        <div className="survey-progress"><span>상황 {String(draft.step + 1).padStart(2, "0")} / {String(OFFICE_QUESTIONS.length).padStart(2, "0")}</span>
-          <progress aria-label="설문 진행률" value={draft.step + 1} max={OFFICE_QUESTIONS.length} /></div>
-        <SurveyQuestion draft={draft} select={select} busy={action.busy} />
+        <div className="survey-progress"><span>{officeText(locale, "상황")} {String(draft.step + 1).padStart(2, "0")} / {String(OFFICE_QUESTIONS.length).padStart(2, "0")}</span>
+          <progress aria-label={officeText(locale, "설문 진행률")} value={draft.step + 1} max={OFFICE_QUESTIONS.length} /></div>
+        <SurveyQuestion locale={locale} draft={draft} select={select} busy={action.busy} />
         {action.error && <p role="alert" className="error">{action.error}</p>}
         <div className="survey-actions">
-          {draft.step ? <button className="secondary" disabled={action.busy} onClick={() => update({ ...draft, step: draft.step - 1 })}>이전</button>
-            : <Link href={journey.officeInvite ? pairingPath(journey) : "/"}>돌아가기</Link>}
+          {draft.step ? <button className="secondary" disabled={action.busy} onClick={() => update({ ...draft, step: draft.step - 1 })}>{officeText(locale, "이전")}</button>
+            : <Link href={journey.officeInvite ? pairingPath(journey, locale) : journeyPath("/", journey, locale)}>{officeText(locale, "돌아가기")}</Link>}
           <button className="primary-cta" onClick={advance} disabled={action.busy || draft.answers[draft.step] === undefined}>
-            {action.busy ? "발급 중…" : last ? "사원증 발급하기" : "다음 상황"}</button>
+            {action.busy ? officeText(locale, "발급 중…") : last ? officeText(locale, "사원증 발급하기") : officeText(locale, "다음 상황")}</button>
         </div>
       </div>
-      <p className="muted">응답은 내 사원증에만 저장돼요. 조합 초대에는 보낸 짤이 표시돼요.</p>
+      <p className="muted">{officeText(locale, "응답은 내 사원증에만 저장돼요. 조합 초대에는 보낸 짤이 표시돼요.")}</p>
     </section>
   );
 };
